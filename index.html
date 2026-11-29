@@ -2765,14 +2765,27 @@ document.addEventListener('keydown', function(e) {
 });
 
 // 电脑端空格键唯一逻辑：暂停/继续计时（2026-11-27 TA 点单——焦点残留在按钮上时空格不再点按钮：翻页/开始/结束全让位）
-// capture 阶段抢先 + preventDefault 掐掉「聚焦按钮时空格=点击该按钮」的浏览器默认行为；输入框内空格仍是打字；未计时时空格无操作
+// capture 阶段抢先 + preventDefault 掐掉「聚焦按钮时空格=点击该按钮」的浏览器默认行为；输入框内空格仍是打字
+// 2026-11-29 TA 点单：未计时时双击空格=开始计时（单击仍无操作；400ms 内两击才算双击；开始后 600ms 保护窗防三连击秒暂停）
+let lastSpaceAt = 0, spaceGuardUntil = 0;
 document.addEventListener('keydown', function(e) {
   if (e.key !== ' ' || e.repeat) return;
   var t = e.target;
   if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
   e.preventDefault();
-  if (typeof timerRunning === 'undefined' || !timerRunning) return;
-  togglePauseTimer();
+  var now = Date.now();
+  if (now < spaceGuardUntil) return; // 双击开始后的保护窗
+  if (typeof timerRunning !== 'undefined' && timerRunning) {
+    togglePauseTimer();
+    return;
+  }
+  if (now - lastSpaceAt <= 400) { // 未计时 + 双击 = 开始计时
+    lastSpaceAt = 0;
+    spaceGuardUntil = now + 600;
+    startTimer();
+    return;
+  }
+  lastSpaceAt = now;
 }, true);
 
 // ====== 努力全景（学习热力图：全期总览，点格子跳当天统计；11-06 TA 点单删月视图）======
