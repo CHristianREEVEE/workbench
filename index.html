@@ -71,7 +71,6 @@
   }
   .wallpaper-btn:active { transform: scale(0.92); color: var(--text); }
   header .wallpaper-btn:not(#refresh-btn) { right: 60px; }  /* 👕 让位：🔄 刷新键居最右 */
-  header .wallpaper-btn#undoBtn { right: 120px; }  /* 11-04 TA 报障：↩️ 撤回与 👕 重合（同 60px 盖在一起）——再让一格：🔄→👕→↩️ 从右排开 */
   .wallpaper-btn.spinning { animation: wbspin .8s linear infinite; color: var(--accent, #8b9cf7); }
   @keyframes wbspin { to { transform: rotate(360deg); } }
   .wp-veil-row { display: flex; align-items: center; gap: 12px; margin: 8px 0 2px; }
@@ -100,8 +99,7 @@
   .motto-edit-btn:active .orb { transform: scale(.88); transition: transform .1s; }
   header {
     background: linear-gradient(180deg, #2a2438 0%, #1a1721 100%);
-    /* 底部垫高（10-21 TA「标题总是显示完整」）：按钮带与标题带垂直分离，任何屏宽圆钮不再盖住标题尾字 */
-    padding: 40px 20px 54px;
+    padding: 40px 20px 20px;
     text-align: center;
     position: sticky;
     top: 0;
@@ -206,7 +204,7 @@
   .btn-sq.paused { background: var(--orange); color: #fff; }
   .btn-sm { padding: 6px 14px; font-size: 13px; min-height: 36px; border-radius: 8px; }
   /* ===== Module 1: Check-in ===== */
-  .checkin-area { text-align: center; padding: 14px 0; }
+  .checkin-area { text-align: center; padding: 10px 0; }
   .today-date { font-size: 15px; color: var(--text-mid); margin-bottom: 2px; }
   .big-clock {
     font-size: 56px; font-weight: 800; text-align: center;
@@ -233,8 +231,8 @@
     background: rgba(108,191,132,0.15);
     color: var(--green);
   }
-  .checkin-count { font-size: 14px; color: var(--text-mid); line-height: 1.7; padding: 2px 0; }
-  .checkin-count b { font-size: 24px; color: var(--accent-light); display: inline-block; line-height: 1.25; vertical-align: -3px; min-width: 1.1em; }
+  .checkin-count { font-size: 14px; color: var(--text-mid); }
+  .checkin-count b { font-size: 24px; color: var(--accent-light); }
   .checkin-count b .min-sub { font-size: 13px; font-weight: 400; color: var(--text-mid); }
   .streak-row { display: flex; justify-content: center; gap: 24px; margin-top: 10px; }
   .streak-item { text-align: center; }
@@ -256,27 +254,6 @@
   @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.7; } }
   .timer-btns { display: flex; gap: 10px; justify-content: center; }
   .timer-adjust { display: flex; gap: 5px; justify-content: center; align-items: center; margin-top: 10px; flex-wrap: wrap; }
-  /* 番茄卡填满（11-01）：本周条形图 + 今日分段 */
-  .timer-week { margin-top: 12px; }
-  .timer-week-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--text-mid); margin-bottom: 6px; }
-  .timer-week-head b { color: var(--accent-light); font-size: 12px; }
-  .timer-week-bars { display: flex; gap: 6px; align-items: flex-end; height: 76px; padding: 2px 2px 0; }
-  .timer-week-bars .wbar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; min-width: 0; }
-  .timer-week-bars .wbar i { display: block; width: 100%; max-width: 34px; background: #3d4a63; border-radius: 4px 4px 2px 2px; min-height: 3px; }
-  .timer-week-bars .wbar.today i { background: var(--green); box-shadow: 0 0 10px rgba(88,204,2,.35); }
-  .timer-week-bars .wbar em { font-style: normal; font-size: 11px; color: var(--text-dim); }
-  .timer-week-bars .wbar.today em { color: var(--green); font-weight: 700; }
-  /* 11-04 柱图时间气泡：桌面 hover 显示（限定 hover:hover 防手机触屏粘滞）、手机点击 .on 显示；边缘柱贴边防溢出 */
-  .timer-week-bars .wbar { cursor: pointer; }
-  .timer-week-bars .wbar i { position: relative; }
-  .wtip { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: #2b3a55; color: #fff; font-size: 11px; line-height: 1; padding: 5px 8px; border-radius: 6px; border: 1px solid rgba(148,163,198,.3); box-shadow: 0 4px 12px rgba(0,0,0,.45); white-space: nowrap; opacity: 0; visibility: hidden; pointer-events: none; z-index: 5; transition: opacity .15s; }
-  .wtip.wtip-edge-l { left: 0; transform: none; }
-  .wtip.wtip-edge-r { left: auto; right: 0; transform: none; }
-  @media (hover: hover) {
-    .timer-week-bars .wbar:hover .wtip { opacity: 1; visibility: visible; }
-  }
-  .wtip.on { opacity: 1; visibility: visible; }
-  /* 11-03 二连：今日/历史最长上移计时器上方，直接复用 .checkin-count 模板（14px 标签+24px 数字+min-sub 括号小字，仿总计学习时长） */
   .adj-panel {
     display: flex; gap: 5px; justify-content: center; align-items: center; flex-wrap: wrap;
     width: 100%; padding: 8px; margin-top: 6px;
@@ -586,7 +563,6 @@
     justify-content: center;
   }
   .modal-overlay.show { display: flex; }
-  body:has(.modal-overlay.show) #pwa-install-tip { display: none !important; }
   .modal {
     background: var(--bg-2);
     border-radius: 20px 20px 0 0;
@@ -606,6 +582,8 @@
   .ce.sel { border-color: var(--accent); background: var(--accent-glow); }
   .cm { background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px; color: var(--text-mid); font-size: 14px; padding: 10px 0; cursor: pointer; }
   .cm.sel { border-color: var(--accent); background: var(--accent-glow); color: var(--text); font-weight: 600; }
+  .hm-mode { background: var(--bg-2); border: 1px solid var(--border); border-radius: 999px; color: var(--text-mid); font-size: 12px; padding: 6px 16px; cursor: pointer; transition: all .15s ease; }
+  .hm-mode.sel { border-color: var(--accent); background: var(--accent-glow); color: var(--text); font-weight: 600; }
   .hmcol { display: flex; flex-direction: column; gap: 3px; }
   .hmc { width: 13px; height: 13px; border-radius: 3px; cursor: pointer; flex-shrink: 0; }
   .hmc.sel { outline: 2px solid rgba(255,255,255,.92); outline-offset: 1px; } /* 点击选中高亮环（积分面板同族样式） */
@@ -707,7 +685,7 @@
     overscroll-behavior-x: contain;
   }
   .tabs::-webkit-scrollbar { display: none; }
-  .tabs .tab-add { display: flex; align-items: center; justify-content: center; color: var(--text) !important; font-size: 18px !important; font-weight: 700 !important; flex: 0 0 52px !important; position: sticky; right: 0; background: var(--bg-2); z-index: 5; box-shadow: -16px 0 14px -10px var(--bg-2); }
+  .tab-add { color: var(--text-mid); flex: 0 0 52px !important; justify-content: center; }
   .tab {
     flex: 1; padding: 10px 0; cursor: pointer;
     color: var(--text-dim); font-size: 14px; font-weight: 500;
@@ -737,41 +715,6 @@
   50% { box-shadow: 0 0 0 9px rgba(255,75,75,0); }
 }
 .memo-time { font-size: 10.5px; color: var(--text-dim); font-variant-numeric: tabular-nums; margin-bottom: 2px; letter-spacing: .02em; }
-
-  /* ===== 自适应（2026-10-31 TA 点单：让它自己认屏）===== */
-  /* 窄屏（≤400px，小手机）：紧凑间距，防挤防裁 */
-  @media (max-width: 400px) {
-    .container { padding: 12px; }
-    .container > section { margin-bottom: 14px; }
-    .card { padding: 14px; }
-    .big-clock { font-size: 46px; letter-spacing: 2px; }
-    .checkin-btn { width: 104px; height: 104px; font-size: 16px; }
-    .checkin-count b { font-size: 21px; }
-    .streak-row { gap: 16px; }
-    .streak-item .value { font-size: 19px; }
-  }
-  /* 宽屏（≥1100px，电脑）：真桌面双列布局（10-31 TA 点单「像电脑网页的分配布局」），手机端不动 */
-  @media (min-width: 1100px) {
-    .container { max-width: 1060px; }
-    /* 首页：格言/统计/图表入口/努力全景横幅全宽，打卡与番茄计时双列并排
-       11-01 修复：grid 只挂 .active——裸 ID 特异性压过 .panel{display:none}，桌面端切 tab 后首页不隐藏、新面板被顶到首页最下方（TA 点单「点了都是在首页最下方打开，改成跳转」） */
-    #panel-home.active { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; align-items: start; }
-    #panel-home > section { margin-bottom: 0; }
-    #panel-home > section:nth-child(1) { grid-column: 1 / -1; }  /* 格言横幅 */
-    /* nth-child(2)=打卡总览(左列) nth-child(3)=番茄计时(右列) 自然并排 */
-    /* 11-21 双列两卡等高：打卡(左)番茄(右)底边对齐——TA 报「右边不协调」（右卡矮 34px 底边错位，删空柱后显眼） */
-    #panel-home > section:nth-child(2), #panel-home > section:nth-child(3) { align-self: stretch; display: flex; }
-    #panel-home > section:nth-child(2) > .card, #panel-home > section:nth-child(3) > .card { width: 100%; }
-    #panel-home > section:nth-child(4) { grid-column: 1 / -1; }  /* 学习数据统计全宽 */
-    #panel-home > section:nth-child(5) { grid-column: 1 / -1; }  /* 图表生成入口全宽 */
-    #panel-home > section:nth-child(6) { grid-column: 1 / -1; }  /* 努力全景(热力图)全宽 */
-    /* 其他面板：单列卡居中限宽，不散不变形 */
-    .panel > section:only-child { max-width: 760px; margin-left: auto; margin-right: auto; }
-    .card { padding: 20px 22px; }
-    .big-clock { font-size: 62px; }
-    .checkin-btn { width: 128px; height: 128px; }
-    .streak-row { gap: 32px; }
-  }
 </style>
 </head>
 <body>
@@ -780,10 +723,8 @@
 
 <header>
   <div class="main-title">南浊 · 个人工作台</div>
-  <button class="wallpaper-btn" id="undoBtn" onclick="wbUndo()" title="撤回最近操作" style="display:none">↩️</button>
   <button class="wallpaper-btn" onclick="openWallpaperModal()" title="壁纸设置">👕</button>
   <button class="motto-edit-btn" onclick="openMottoModal()" title="修改格言" aria-label="修改格言"><span class="orb"></span></button>
-  <span id="sync-dot" title="云端同步：✓ 已同步" style="position:absolute;top:10px;right:14px;z-index:101;display:block;width:8px;height:8px;border-radius:50%;background:#67c23a;box-shadow:0 0 3px rgba(0,0,0,.35);cursor:default"></span>
   <button class="wallpaper-btn" id="refresh-btn" onclick="refreshApp(this)" title="拉取云端最新数据并刷新" aria-label="刷新">🔄</button>
 </header>
 
@@ -836,9 +777,6 @@
         <button class="subj-btn" data-s="逻辑" onclick="setSubject('逻辑')">逻辑</button>
         <button class="subj-btn" data-s="写作" onclick="setSubject('写作')">写作</button>
       </div>
-      <!-- 11-03 TA 点单（二连）：今日+历史最长上移计时器上方，格式仿总计学习时长（优先小时+括号分钟小字），不要段数 -->
-      <div class="checkin-count" style="text-align:center">今日 <b id="timer-today-num">0分钟</b></div>
-      <div class="checkin-count" style="text-align:center">历史最长 <b id="timer-record">—</b></div>
       <div class="timer-display" id="timer-display">00:00:00</div>
       <div class="timer-btns">
         <button class="btn btn-green" id="timer-start" onclick="startTimer()" data-cfg-btn="timer_start">▶ 开始学习</button>
@@ -858,11 +796,8 @@
         </div>
       </div>
       <div id="ta-pending" class="ta-pending"></div>
-      <!-- 11-01 TA 点单：本周每日条形图；11-03 TA 点单：删分段明细（学习统计本来就有，重复），柱状图下直接今日时长大字体 -->
-      <div class="timer-week" id="timer-week">
-        <div class="timer-week-head"><span>📅 本周每日</span><b id="timer-week-total">0 分钟</b></div>
-        <div class="timer-week-bars" id="timer-week-bars"></div>
-      </div>
+      <div style="text-align:center;margin-top:8px;font-size:14px;color:var(--text-mid)" id="timer-count">今日 0 段 · 共 0 分钟</div>
+      <div style="text-align:center;margin-top:6px;font-size:13px;font-weight:600;color:#c07f00" id="timer-record"></div>
     </div>
   </section>
   <!-- 模块3：学习数据统计（直接展示） -->
@@ -887,12 +822,18 @@
       <button class="btn btn-outline" style="flex:1" onclick="showTaskChart('pie')">🥧 饼状图</button>
     </div>
   </section>
-  <!-- 努力全景（学习热力图：全期总览，点格子跳当天统计；11-06 TA 点单删月视图只留总览） -->
+  <!-- 努力全景（学习热力图：月视图/总览，点格子跳当天统计） -->
   <section>
     <div class="card">
       <div class="card-title">💪 努力全景</div>
-      <div style="margin-bottom:10px">
-        <span id="heat-label" style="font-size:13px;color:var(--text-mid)">总览</span>
+      <div style="display:flex;gap:6px;margin-bottom:10px">
+        <button class="hm-mode sel" data-m="month" onclick="setHeatMode('month')">📅 月</button>
+        <button class="hm-mode" data-m="all" onclick="setHeatMode('all')">总览</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <button class="btn btn-sm btn-outline" style="min-width:36px" onclick="shiftHeatMonth(-1)" id="heat-prev">◀</button>
+        <span id="heat-label" style="font-size:13px;color:var(--text-mid)">本月</span>
+        <button class="btn btn-sm btn-outline" style="min-width:36px" onclick="shiftHeatMonth(1)" id="heat-next">▶</button>
       </div>
       <div id="heat-wrap" style="overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding-bottom:4px"></div>
       <div style="display:flex;justify-content:flex-end;align-items:center;gap:4px;margin-top:6px">
@@ -906,7 +847,13 @@
 </div>
 
 <div class="panel" id="panel-study">
-  <!-- 学习板块已清空（2026-11-25 TA 点单：想好放什么再弄）——原「每日学习任务」卡移除，数据保留在本地/云端 -->
+  <!-- 模块4：每日学习任务清单 -->
+  <section id="tasks-section">
+    <div class="card">
+      <div class="card-title" data-cfg-title="tasks">📚 每日学习任务</div>
+      <div id="tasks-list"></div>
+    </div>
+  </section>
   </div>
 <div class="panel" id="panel-memo">
   <!-- 模块6：备忘录 -->
@@ -1093,14 +1040,6 @@
 </div>
 
 <script>
-// ====== 急救通道：?reset=1 清空本地账本重拉云端（多端锁死旧账时的逃生舱）======
-// 必须在一切 DB/SYNC 读取前执行；清完立即抹掉 URL 参数，防后续操作误清
-try {
-  if (location.search.indexOf('reset=1') !== -1) {
-    Object.keys(localStorage).filter(k => k.indexOf('wb_') === 0 || k === 'workbench_config').forEach(k => localStorage.removeItem(k));
-    try { history.replaceState(null, '', location.pathname); } catch (e) {}
-  }
-} catch (e) {}
 // ====== Storage ======
 const DB = {
   get(key, def) {
@@ -1112,83 +1051,42 @@ const DB = {
 
 // ====== 云同步层（数据自动备份到 wb.reeve10001.top/wbsync）======
 const SYNC = {
-  key: '04aaf059e163090a20326ad431957248',
+  key: 'wb_sync_2026',
   url: 'https://wb.reeve10001.top/wbsync/api/',
-  ver: 0,         // 云端数据版本号（2026-11-07 版本闸）：pull 时更新，push 携带 bv；服务端落后即 409 拒绝——旧设备再也盖不掉云端新数据
   dirty: {},      // 待推送的键
   timer: null,
   mark(key, val) {               // DB.set 后调用：记脏+防抖推送
     this.dirty[key] = val;
-    this._setState('pending');
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.push(), 2000);
   },
-  flushNow() {                    // 11-04 事故修复：关键数据（停表落账）即时上云不等防抖，防「停表秒退」push 未发
-    clearTimeout(this.timer);
-    this.push();
-  },
-  state: 'ok',                    // 11-11 同步硬化（iPad 分叉案后 TA 定性「多端同步像狗屎」）：ok|pending|syncing|error——失败不再静默
-  _setState(s) {
-    this.state = s;
-    const el = document.getElementById('sync-dot');
-    if (!el) return;
-    const M = { ok: ['#67c23a', '✓ 已同步'], pending: ['#e6a23c', '待上传'], syncing: ['#409eff', '同步中'], error: ['#f56c6c', '同步失败，将自动重试'] };
-    el.style.background = (M[s] || M.ok)[0];
-    el.title = '云端同步：' + (M[s] || M.ok)[1];
-  },
-  reconcile() {                   // 打开即对账（参考 VMS Port release 收敛语义）：pull 合并云端→本地积压脏数据补推——长冻结会话/离线期的分叉窗口压到打开瞬间
-    if (this._busy) return;
-    this._busy = true;
-    this.pull().finally(() => {
-      this._busy = false;
-      if (Object.keys(this.dirty).length) this.push();
-    });
-  },
-  async push(isRetry) {
+  async push() {
     const d = this.dirty; this.dirty = {};
     if (!Object.keys(d).length) return;
-    this._setState('syncing');
     try {
       // mode=replace：用户操作产生的最新状态，数组类直接替换云端（否则服务端并集合并会让"取消打卡"等删除操作永不生效）
-      const r = await fetch(this.url + 'sync?k=' + this.key + '&mode=replace&bv=' + (this.ver || 0), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d), keepalive: true });  // keepalive：冻结/卸载在途也保送达（11-11 僵尸段案）
-      if (r.status === 409 && !isRetry) {
-        // 版本落后：云端有更新的数据，先拉合并再重推一次（限一次防循环）
-        for (const k in d) this.dirty[k] = d[k];
-        await this.pull();
-        this.timer = setTimeout(() => this.push(true), 800);
-        return;
-      }
-      try { const j = await r.json(); if (j && j.ver) this.ver = j.ver; this._setState('ok'); } catch (e) {}
+      await fetch(this.url + 'sync?k=' + this.key + '&mode=replace', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
     } catch (e) {
-      this._setState('error');
       for (const k in d) this.dirty[k] = d[k];
       this.timer = setTimeout(() => this.push(), 15000);  // 失败回滚+重排重试（原版回滚后无重试，数据会卡死到下次操作）
     }
   },
-  async pushAll(isRetry) {   // 全量对账：把本地所有数据整体推上云端（拉取合并后调用，两边收敛一致）
+  async pushAll() {   // 全量对账：把本地所有数据整体推上云端（拉取合并后调用，两边收敛一致）
     const payload = {};
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k === 'wb_timer_state') continue;  // 11-11 timer_state 排除出对账推送：防陈旧端反向污染（pull 云端权威，操作走即时 flush 通道）
-      if (k === 'wb_manual_time') continue;  // 1126 补时键云端权威: 对账不回灌, 防数字取大复活已清键(仅用户操作通道可写)
       if (k.startsWith('wb_')) { try { payload[k.slice(3)] = JSON.parse(localStorage.getItem(k)); } catch (e) {} }
     }
     const cfgRaw = localStorage.getItem('workbench_config');
     if (cfgRaw) { try { payload.workbench_config = JSON.parse(cfgRaw); } catch (e) {} }
     if (!Object.keys(payload).length) return;
-    try {
-      const r = await fetch(this.url + 'sync?k=' + this.key + '&bv=' + (this.ver || 0), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      if (r.status === 409 && !isRetry) { await this.pull(); return this.pushAll(true); }  // 版本落后：拉最新合并后重推一次
-      try { const j = await r.json(); if (j && j.ver) this.ver = j.ver; } catch (e) {}
-    } catch (e) {}
+    try { await fetch(this.url + 'sync?k=' + this.key, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }); } catch (e) {}
   },
   async pull() {                 // 启动时拉云端全量，合并进本地
     try {
-      const r = await fetch(this.url + 'all?k=' + this.key, { cache: 'no-store' });  // 1126 禁缓存：防浏览器启发式缓存卡死对账（900分钟事故第二根因）
-      if (r.status === 401 || r.status === 403) throw new Error('unauthorized');   // 2026-10-19：鉴权失败显式抛错，不再静默 return false 冒充「本地即最新」
+      const r = await fetch(this.url + 'all?k=' + this.key);
       const j = await r.json();
       if (!j.ok || !j.data) return false;
-      this.ver = j.ver || 0;   // 记录云端版本号：push 带 bv，落后即被服务端 409 拒绝
       const local = {};
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
@@ -1201,11 +1099,6 @@ const SYNC = {
         let lv; try { lv = lraw !== undefined ? JSON.parse(lraw) : undefined; } catch { lv = undefined; }
         const s_cv = JSON.stringify(cv), s_lv = JSON.stringify(lv);
         if (s_cv === s_lv) continue;
-        // manual_time(补时覆盖): 云端为准——管理员后台修正/清除直接生效, 本地脏值不再被取大规则护住(1126 900分钟事故根修)
-        if (k === 'manual_time' && cv && typeof cv === 'object') {
-          localStorage.setItem('wb_manual_time', JSON.stringify(cv));
-          changed++; continue;
-        }
         // checkins（打卡记录）特殊合并：云端为准——本地删掉的日期不再被并集复活（取消打卡从此生效）；
         // 仅保留本地独有且晚于云端最新日期的项（刚打卡还没来得及推云的场景不丢新卡）
         if (k === 'checkins' && Array.isArray(cv) && Array.isArray(lv)) {
@@ -1246,23 +1139,7 @@ const SYNC = {
           cv.forEach(x => { if (!merged.some(y => JSON.stringify(y) === JSON.stringify(x))) merged.push(x); });
         }
         else if (cv && lv && typeof cv === 'object' && typeof lv === 'object' && !Array.isArray(cv) && !Array.isArray(lv)) {
-          merged = { ...lv };
-          for (const k2 in cv) {
-            const a = cv[k2], b = lv[k2];
-            // 11-04 时长吞没事故修复（二连）：云端空段数组不得覆盖本地非空（停表秒退 push 防抖未发 + 云端恰为空[]时，本地今日记录被抹为 0）；用户真删数据走 push replace 通道，不经 pull
-            if (Array.isArray(a) && Array.isArray(b) && a.length === 0 && b.length > 0) { merged[k2] = b; continue; }
-            // 11-04 二连事故（昨天补 1 分钟当场显示 100、今天被覆盖回 99）：日期键下两边的段数组改为段级并集+同段(start 对齐)取 duration 大——本地补的段永不被云端旧值整段覆盖；跨设备删除由 delSeg/flushNow 即时上云保障
-            if (Array.isArray(a) && Array.isArray(b) && b.length > 0) {
-              const out = b.slice();
-              for (const seg of a) {
-                const hit = out.find(y => y.start === seg.start);
-                if (hit) { if ((seg.duration||0) > (hit.duration||0)) { hit.duration = seg.duration; if (seg.end) hit.end = seg.end; } }
-                else out.push(seg);
-              }
-              merged[k2] = out; continue;
-            }
-            merged[k2] = (typeof a === 'number' && typeof b === 'number') ? Math.max(a, b) : a;
-          }
+          merged = { ...lv }; for (const k2 in cv) merged[k2] = (typeof cv[k2] === 'number' && typeof lv[k2] === 'number') ? Math.max(cv[k2], lv[k2]) : cv[k2];
         }
         else merged = cv;
         localStorage.setItem('wb_' + k, JSON.stringify(merged));
@@ -1307,8 +1184,7 @@ document.getElementById('confirm-ok-btn').onclick = () => {
 function closeConfirm() { document.getElementById('confirm-overlay').classList.remove('show'); }
 
 // ====== Date helpers ======
-function dstr(d) { return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); } // 1126 本地日期串：UTC 版在 0-8 点会把今天算成昨天
-function today() { return dstr(new Date()); }
+function today() { return new Date().toISOString().slice(0,10); }
 function getDayOfWeek() { return new Date().getDay(); } // 0=Sun, 1=Mon, ..., 6=Sat
 function isMonday() { return getDayOfWeek() === 1; }
 function fmtTime(s) {
@@ -1335,25 +1211,7 @@ function toggleCheckin() {
     document.getElementById('checkin-btn').textContent = '已打卡';
   }
   DB.set('checkins', checkins);
-  SYNC.flushNow();  // 11-11 iPad 分叉案：打卡改即时上云——2s 防抖 push 会被「打卡后秒切后台」的 PWA 冻结掐死（iPad 三天打卡全丢此通道：本地 70 云端 67）
   updateCheckinUI();
-}
-// 自动打卡（2026-11-20 TA 点单：学习时长满 3 分钟自动打卡防忘）
-// 只加不减：手动打卡不因时长不足被取消；今日口径=计时段（manual 覆盖优先）+进行中；触发即 flushNow 上云
-function autoCheckinIfDue() {
-  const t = today();
-  const checkins = getCheckins();
-  if (checkins.includes(t)) return false;
-  const ov = DB.get('manual_time', {}) || {};
-  const todaySec = (ov[t] !== undefined ? ov[t] * 60 : getTodaySegments().reduce((s, x) => s + x.duration, 0)) + liveElapsedSec();
-  if (todaySec < 180) return false;
-  checkins.push(t);
-  DB.set('checkins', checkins);
-  updateCheckinUI();
-  renderHeat();
-  SYNC.flushNow();
-  toast('⏱️ 学满 3 分钟，已自动打卡', 'success');
-  return true;
 }
 function updateCheckinUI() {
   const checkins = getCheckins();
@@ -1380,7 +1238,7 @@ function updateCheckinUI() {
   }
   // Current streak: count backwards from today (or yesterday if not checked in today)
   const t = today();
-  const yesterday = dstr(new Date(Date.now() - 86400000));
+  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
   if (checkins.includes(t)) {
     curStreak = tmpStreak; // if today checked in, current streak is the last run
   } else if (checkins.includes(yesterday)) {
@@ -1389,7 +1247,7 @@ function updateCheckinUI() {
     let checkDate = yesterday;
     while (checkins.includes(checkDate)) {
       curStreak++;
-      checkDate = dstr(new Date(new Date(checkDate) - 86400000));
+      checkDate = new Date(new Date(checkDate) - 86400000).toISOString().slice(0, 10);
     }
   } else {
     curStreak = 0;
@@ -1400,6 +1258,19 @@ function updateCheckinUI() {
 
 // ====== Module 2: Timer ======
 let timerRunning = false, timerStart = 0, timerInterval = null, todaySegments = [];
+
+// ====== 鼠标侧键控计时（2026-11-30 点单：电脑端侧键=开始学习/暂停/继续）======
+// 侧键1（back，button=3）=开始/暂停/继续（跟 timer-start / timer-pause 等效）
+// 侧键2（forward，button=4）暂不绑定（留作他用，防误触停表丢段）
+document.addEventListener('mousedown', function (e) {
+  if (e.button !== 3) return; // 只吃侧键1
+  e.preventDefault();
+  if (!timerRunning) startTimer();               // 闲置 → 开始学习
+  else togglePauseTimer();                        // 计时中⇄暂停中
+});
+// 阻止侧键默认「网页后退/前进」：按下去别让页面跳走（mouseup/mouseaux 都拦）
+document.addEventListener('mouseup', function (e) { if (e.button === 3 || e.button === 4) e.preventDefault(); });
+document.addEventListener('auxclick', function (e) { if (e.button === 3 || e.button === 4) e.preventDefault(); });
 let timerAdjustSec = 0, lastShownSec = -1;
 let timerPaused = false, pausedAt = 0; // 暂停中 + 暂停时刻（暂停期间不计时）
 // 进行中的有效时长（秒）：暂停期间不增长，所有"进行中"统计统一走这里
@@ -1503,7 +1374,6 @@ function stopTimer() {
     const segs = getTodaySegments();
     segs.push({ start: timerStart, end: endMs, duration: elapsed, subject: timerSubject });
     saveTodaySegments(segs);
-    SYNC.flushNow(); // 11-04 事故修复：停表落账即时上云，不等 2s 防抖（秒退页面时 push 丢失=今日 0 分钟的成因之一）
     toast(`本次学习 ${fmtMin(elapsed)}${timerSubject ? '（' + timerSubject + '）' : ''}，已保存✅`, 'success');
   } else {
     toast(`本次仅 ${elapsed} 秒，未满1分钟不计入记录`, 'warn');
@@ -1518,14 +1388,13 @@ function stopTimer() {
   updateTimerCount();
   updateStudyTotal();
   renderHeat(); // 今天的格子立即亮起来
-  autoCheckinIfDue(); // 停表落账即查：今日满 3 分钟自动打卡（2026-11-20）
   if (statTab === 'day') renderStats(); // 结束计时后底部统计立刻落账
 }
 function updateTimerDisplay() {
   if (!timerRunning || timerPaused) return; // 未计时/暂停中别动显示：暂停时表定格在暂停时刻
   const elapsed = liveElapsedSec();
   document.getElementById('timer-display').textContent = fmtTime(elapsed);
-  if (elapsed !== lastShownSec) { lastShownSec = elapsed; updateTimerCount(); updateStudyTotal(); if (statTab === 'day') renderStats(); autoCheckinIfDue(); } // 今日统计+总计学习时长实时同步；满3分钟自动打卡（11-20）
+  if (elapsed !== lastShownSec) { lastShownSec = elapsed; updateTimerCount(); updateStudyTotal(); if (statTab === 'day') renderStats(); } // 今日统计+总计学习时长实时同步
 }
 // 调时收纳面板（2026-10-05 v2：主界面只留一个入口按钮，档位藏二级面板防误触，替代连环 confirm）
 function toggleAdj() {
@@ -1567,111 +1436,16 @@ function updateAdjustUI() {
     el.textContent = '';
   }
 }
-/* ===== 分段编辑+撤销（2026-10-19 TA 点单：编辑按钮/红圈减号删除/右上角撤回）===== */
-// 11-04 TA 报障「手机端没有撤回」修复：撤回栈持久化 localStorage——原内存态刷新即清空，误删后一刷新就永远丢撤回能力（只能靠云端快照捞）
-let WB_UNDO = (() => { try { return JSON.parse(localStorage.getItem('wb_undo_stack') || '[]'); } catch (e) { return []; } })();
-function persistUndo() { try { localStorage.setItem('wb_undo_stack', JSON.stringify(WB_UNDO.slice(-20))); } catch (e) {} refreshUndoBtn(); }
-refreshUndoBtn(); // 页面加载即恢复 ↩️ 按钮（有可撤回操作时）
-function toggleSegEdit(){ window.__segEdit=!window.__segEdit; renderStats(); }
-function delSeg(idx){
-  const stats = getStatsData(statTab);
-  const day = stats[0]; if(!day || !day.segments[idx]) return;
-  const key = 'timer_segments', all = DB.get(key, {});
-  const segsOfDay = all[day.date] || [];
-  // 找真实段（segments 是当天数组的引用或拷贝——按 idx 对齐
-  const real = segsOfDay[idx];
-  if (real) {
-    WB_UNDO.push({ key, date: day.date, idx, seg: JSON.parse(JSON.stringify(real)) });
-    segsOfDay.splice(idx,1);
-    if (segsOfDay.length) all[day.date]=segsOfDay; else delete all[day.date];
-    DB.set(key, all);
-    SYNC.flushNow(); // 11-04 修复：删段即时上云，防「删了秒退被云端旧数据合回来」
-    updateStudyTotal(); updateTimerCount(); renderStats();
-    toast('已删除 1 段（可点右上 ↩️ 撤回）','warn'); persistUndo();
-  }
-}
-// 11-04 TA 点单（「有时候我学习没计时，我就补一分钟凑整」）：编辑模式给历史日期的段 +1 分钟——±调时只对运行段生效，归档记录此前无补时通道
-function bumpSeg(idx){
-  const stats = getStatsData(statTab);
-  const day = stats[0]; if(!day || !day.segments[idx]) return;
-  const key = 'timer_segments', all = DB.get(key, {});
-  const segsOfDay = all[day.date] || [];
-  const real = segsOfDay[idx];
-  if (!real) return;
-  real.duration += 60;
-  if (real.end) real.end += 60;
-  DB.set(key, all);
-  SYNC.flushNow(); // 补完即时上云，防秒退被吞
-  updateStudyTotal(); updateTimerCount(); renderStats();
-  toast('已给该段 +1 分钟，已同步✅','success');
-}
-function wbUndo(){
-  const u = WB_UNDO.pop();
-  if(!u){ toast('没有可撤回的操作','warn'); return; }
-  const all = DB.get(u.key, {});
-  const arr = all[u.date] || [];
-  arr.splice(Math.min(u.idx, arr.length), 0, u.seg);
-  all[u.date] = arr;
-  DB.set(u.key, all);
-  SYNC.flushNow(); // 11-04 修复：撤回恢复段即时上云，防秒退被吞（误删案补链）
-  updateStudyTotal(); updateTimerCount(); renderStats();
-  toast('已撤回：恢复 1 段记录','success'); persistUndo();
-}
-function refreshUndoBtn(){ const b=document.getElementById('undoBtn'); if(b) b.style.display = WB_UNDO.length ? '' : 'none'; }
 function updateTimerCount() {
-  // 11-03 二连：段数显示已撤（TA「不需要说明段数」），今日/历史最长由 renderTimerExtras/updateRecordBadge 出
+  const segs = getTodaySegments();
+  let totalSec = segs.reduce((s, x) => s + x.duration, 0);
+  if (timerRunning) totalSec += liveElapsedSec(); // 进行中的时间也计入今日（暂停不计）
+  const fmt = CFG.statLabels.timer_count || '今日 {n} 段 · 共 {m}';
+  document.getElementById('timer-count').textContent = fmt.replace('{n}',segs.length).replace('{m}',fmtDual(totalSec)).replace('分钟 分钟', '分钟');
   updateRecordBadge();
-  renderTimerExtras();
-}
-// 番茄卡填满（11-01）：本周 7 天条形图；11-03 TA 点单：删分段明细（学习统计日统计本来就有，重复），柱状图下直接今日时长大字体
-function renderTimerExtras() {
-  // 11-21 TA 点单「有空档」：周图只画到今天——未到的日子（周日晚等）空柱占位=布局空档；翻往历史周自然全显（历史日都 <= 今天）
-  const week = getStatsData('week').filter(d => d.date <= today());
-  const t = today();
-  let maxMin = 0, totalMin = 0;
-  week.forEach(d => { const m = Math.round(d.total/60); totalMin += m; if (m > maxMin) maxMin = m; });
-  const maxBar = 56;
-  let html = '';
-  week.forEach(d => {
-    const m = Math.round(d.total/60);
-    const bh = maxMin ? Math.max(3, Math.round(m / maxMin * maxBar)) : 3;
-    const isToday = d.date === t;
-    const idx = new Date(d.date + 'T12:00:00').getDay();
-    // 11-04 柱图气泡：首柱（周日）贴左、末柱（周六）贴右防溢出，中间柱居中
-    const tipPos = d === week[0] ? ' wtip-edge-l' : (d === week[week.length-1] ? ' wtip-edge-r' : '');
-    html += `<div class="wbar${isToday?' today':''}"><i style="height:${bh}px"><span class="wtip${tipPos}">${d.date.slice(5)} · ${m} 分钟</span></i><em>${'日一二三四五六'[idx]}</em></div>`;
-  });
-  document.getElementById('timer-week-bars').innerHTML = html;
-  document.getElementById('timer-week-total').textContent = totalMin + ' 分钟';
-  bindWeekBarTips();
-  // 今日时长（11-03 二连：仿总计学习时长格式——优先小时数+括号分钟小字；11-04 修复：floor→round 统一四舍五入口径，与柱图/统计/分段明细一致——floor 会在 44'15 时显示 44 而统计侧 round 显示 45）
-  const daySec = getTodaySegments().reduce((s, x) => s + x.duration, 0) + (timerRunning ? liveElapsedSec() : 0);
-  const dh = daySec / 3600, dm = Math.round(daySec / 60);
-  const dHtml = dh >= 1 ? dh.toFixed(1) + '小时<span class="min-sub">（' + dm + '分钟）</span>' : dm + '分钟';
-  const numEl = document.getElementById('timer-today-num');
-  if (numEl && numEl.dataset.lastHtml !== dHtml) { numEl.innerHTML = dHtml; numEl.dataset.lastHtml = dHtml; }
-}
-// 11-04 TA 点单：柱图时间气泡——电脑 hover 显示（纯 CSS），手机点击切换（hover:none 设备 click 委托）；
-// 再点同柱关闭、点别柱切换、点柱区外全关；绑定挂容器 dataset 防重渲染重复绑
-function bindWeekBarTips() {
-  const barsEl = document.getElementById('timer-week-bars');
-  if (!barsEl || barsEl.dataset.tipBound) return;
-  barsEl.dataset.tipBound = '1';
-  barsEl.addEventListener('click', e => {
-    if (window.matchMedia('(hover: hover)').matches) return; // 桌面走 CSS hover，不吃 click
-    const bar = e.target.closest('.wbar'); if (!bar) return;
-    const tip = bar.querySelector('.wtip'); if (!tip) return;
-    const wasOn = tip.classList.contains('on');
-    barsEl.querySelectorAll('.wtip.on').forEach(t => t.classList.remove('on'));
-    if (!wasOn) tip.classList.add('on');
-  });
-  document.addEventListener('click', e => {
-    if (!e.target.closest('#timer-week-bars')) barsEl.querySelectorAll('.wtip.on').forEach(t => t.classList.remove('on'));
-  });
 }
 // 总计学习时长：全期累计（口径与统计一致，manual_time 覆盖优先）+ 网课存量（不挂日期，只进总数）
-// 11-06 抽 getStudyTotalSec()：打卡卡与努力全景总览 label 共用同一口径，数字永远同源
-function getStudyTotalSec() {
+function updateStudyTotal() {
   const data = DB.get('timer_segments', {});
   const overrides = DB.get('manual_time', {}) || {};
   const dates = new Set([...Object.keys(data), ...Object.keys(overrides)]);
@@ -1682,10 +1456,6 @@ function getStudyTotalSec() {
   });
   totalSec += (DB.get('course_time', 0) || 0) * 60;   // 网课存量：不落任何一天，热力图/日周月统计/最长纪录均不受影响
   if (timerRunning) totalSec += liveElapsedSec(); // 进行中的时间实时计入总数（暂停不涨）
-  return totalSec;
-}
-function updateStudyTotal() {
-  const totalSec = getStudyTotalSec();
   const el = document.getElementById('study-total');
   if (!el) return;
   // 小时正常字体，括号分钟缩小变细（.min-sub）+ 同步时间戳（多端一致性肉眼可见）
@@ -1726,7 +1496,8 @@ function addCourseTime() {
   updateStudyTotal();
   toast('✏️ 网课时长 ' + (delta >= 0 ? '+' : '−') + fmtMin(Math.abs(delta) * 60) + '，已计入总时长');
 }
-// 历史最长纪录：全期单日学习时长之最；今天刷新纪录时整行金色+🏆标记
+// 历史最长纪录：全期单日学习时长之最；今天刷新纪录时高亮
+function fmtRec(s) { return fmtMin(s); }
 function updateRecordBadge() {
   const el = document.getElementById('timer-record');
   if (!el) return;
@@ -1741,16 +1512,13 @@ function updateRecordBadge() {
   let todaySec = segs.reduce((a, x) => a + (x.duration || 0), 0);
   if (timerRunning) todaySec += liveElapsedSec();
   if (todaySec > bestSec) { bestSec = todaySec; bestDate = today(); }
-  if (bestSec < 60) { el.textContent = '—'; return; }
+  if (bestSec < 60) { el.textContent = ''; return; }
   const parts = bestDate.split('-');
   const isToday = bestDate === today();
-  // 11-03 二连：仿总计学习时长格式（优先小时+括号分钟小字），日期跟后面小字，新高整行金
-  const h = bestSec / 3600, m = Math.round(bestSec / 60);
-  const num = h >= 1 ? h.toFixed(1) + '小时<span class="min-sub">（' + m + '分钟）</span>' : m + '分钟';
-  el.innerHTML = isToday
-    ? num + ' <span class="rec-flag">🏆 历史新高</span>'
-    : num + ' <span class="min-sub">· ' + parseInt(parts[1]) + '月' + parseInt(parts[2]) + '日</span>';
-  el.style.color = isToday ? '#e6a23c' : '';
+  el.textContent = isToday
+    ? '🏆 今日 ' + fmtRec(bestSec) + ' —— 历史新高！'
+    : '🏆 历史最长：' + parseInt(parts[1]) + '月' + parseInt(parts[2]) + '日 · ' + fmtRec(bestSec);
+  el.style.color = isToday ? '#e6a23c' : '#c07f00';
 }
 // 恢复被浏览器杀掉的计时：页面加载时若上次仍在计时，从落盘的时间戳续算
 function restoreTimer() {
@@ -1790,7 +1558,7 @@ const defaultConfig={
   tabs:[{id:"home",icon:"🏠",name:"首页"},{id:"study",icon:"📋",name:"学习"},{id:"memo",icon:"⚡",name:"速记"},{id:"coding",icon:"🎡",name:"转盘"}],
   cardTitles:{checkin_stats:"📋 打卡 & 数据总览",timer:"⏱ 番茄计时器",tasks:"📚 每日学习任务",memo:"⚡ 知识库速记",stats:"📊 学习数据统计",coding:"🎡 决策转盘"},
   buttons:{checkin:"今日打卡",stats:"📊 数据统计",timer_start:"▶ 开始学习",timer_stop:"■ 结束计时",memo_add:"+ 新增"},
-  statLabels:{checkin_total:"累计打卡 {n} 天"},
+  statLabels:{checkin_total:"累计打卡 {n} 天",timer_count:"今日 {n} 段 · 共 {m}"},
   statTabs:{day:"日统计",week:"周统计",month:"月统计"},
   statRowLabels:{daily_total:"当日总时长",seg_count:"学习段数",seg_detail:"分段明细",no_data:"今日暂无记录",week_total:"本周总时长",daily_avg:"日均时长",checkin_days:"打卡天数",study_days:"学习天数",trend_title:"时长趋势",month_total:"月度总时长",week_trend:"周度趋势",minute_suffix:"分"},
   taskGroups:[
@@ -1856,10 +1624,9 @@ function setMathToday(val) { DB.set('math_today_' + today(), val); }
 function getVocabToday() { return DB.get('vocab_today_' + today(), 0); }
 function setVocabToday(val) { DB.set('vocab_today_' + today(), val); }
 function renderTasks() {
-  const list = document.getElementById('tasks-list');
-  if (!list) return; // 11-25 学习板块清空后安全 no-op
   const done = getTasksDone();
   const counts = getTaskCounts();
+  const list = document.getElementById('tasks-list');
   let html = '';
   let idx = 0;
   taskGroups.forEach(g => {
@@ -2355,7 +2122,7 @@ const WHEEL_DEFS = {
   food:   { name: '吃什么', items: ['火锅', '烧烤', '日料', '麻辣烫', '兰州拉面', '沙县小吃', '汉堡', '披萨', '川菜', '粤菜', '湘菜', '随便吃'] },
 };
 let wheelKey = 'travel';
-let wheelAngle = 0, spinning = false, goAngle = 0; // goAngle=GO 随转角（11-01 TA 点单「转盘中间的 GO 也可以转」）
+let wheelAngle = 0, spinning = false;
 
 function getWheelItems() { return DB.get('wheel_' + wheelKey, WHEEL_DEFS[wheelKey].items); }
 function setWheelItems(items) { DB.set('wheel_' + wheelKey, items); }
@@ -2363,7 +2130,7 @@ function setWheelItems(items) { DB.set('wheel_' + wheelKey, items); }
 function switchWheel(k) {
   wheelKey = k;
   document.querySelectorAll('.wheel-tabs .wtab').forEach(t => t.classList.toggle('active', t.dataset.w === k));
-  wheelAngle = 0; goAngle = 0;
+  wheelAngle = 0;
   drawWheel();
   document.getElementById('wheel-result').textContent = '点击「转！」开始';
   document.getElementById('wheel-result').classList.remove('big');
@@ -2405,17 +2172,13 @@ function drawWheel() {
     ctx.fillText(label, 0, 0);
     ctx.restore();
   }
-  // 中心（11-01 TA 点单：GO 跟着转盘一起转，转完平滑回正）
+  // 中心
   ctx.beginPath(); ctx.arc(cx, cy, 26, 0, Math.PI * 2);
   ctx.fillStyle = '#1a2333'; ctx.fill();
   ctx.strokeStyle = '#58cc02'; ctx.lineWidth = 3; ctx.stroke();
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(goAngle);
   ctx.fillStyle = '#58cc02'; ctx.font = 'bold 13px system-ui';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('GO', 0, 0);
-  ctx.restore();
+  ctx.fillText('GO', cx, cy);
 }
 
 function spinWheel() {
@@ -2442,22 +2205,10 @@ function spinWheel() {
     const p = Math.min(1, (t - t0) / dur);
     const deg = startAngle + (total - startAngle) * easeOut(p);
     wheelAngle = deg * Math.PI / 180;
-    goAngle = wheelAngle; // GO 跟转
     drawWheel();
     if (p < 1) { requestAnimationFrame(frame); }
     else {
       spinning = false;
-      // GO 回正：转到最近的整圈角度（450ms 平滑收尾，新一轮 spin 启动即让位）
-      const goTarget = Math.round(goAngle / (Math.PI * 2)) * Math.PI * 2;
-      const goStart = goAngle, gt0 = performance.now(), gdur = 450;
-      (function goFrame(t) {
-        if (spinning) return; // 新 spin 已接管 goAngle
-        const gp = Math.min(1, (t - gt0) / gdur);
-        goAngle = goStart + (goTarget - goStart) * (1 - Math.pow(1 - gp, 3));
-        drawWheel();
-        if (gp < 1) requestAnimationFrame(goFrame);
-        else { goAngle = goTarget; drawWheel(); }
-      })(performance.now());
       // 校验落点
       const norm = ((deg % 360) + 360) % 360;
       const landed = Math.floor((((270 - norm % 360) % 360) + 360) % 360 / arc) % n;
@@ -2474,7 +2225,7 @@ function resetWheel() {
   showConfirm('恢复这个转盘的默认选项？', () => {
     DB.set('wheel_' + wheelKey, null);
     localStorage.removeItem('wb_wheel_' + wheelKey);
-    wheelAngle = 0; goAngle = 0;
+    wheelAngle = 0;
     drawWheel();
     toast('已重置 ✅', 'success');
   });
@@ -2488,7 +2239,7 @@ function editWheelItems() {
   if (!arr.length) { toast('至少要一个选项', ''); return; }
   if (arr.length > 16) { toast('最多 16 个选项', ''); return; }
   setWheelItems(arr);
-  wheelAngle = 0; goAngle = 0;
+  wheelAngle = 0;
   drawWheel();
   const resEl2 = document.getElementById('wheel-result');
   resEl2.textContent = '选项已更新，点「转！」开始';
@@ -2586,7 +2337,7 @@ function getChartDates() {
   if (statTab === 'day') {
     const d = new Date();
     d.setDate(d.getDate() + statsDayOffset);
-    dates = [dstr(d)];
+    dates = [d.toISOString().slice(0, 10)];
   } else if (statTab === 'week') {
     const baseDate = new Date(now);
     baseDate.setDate(now.getDate() + statsWeekOffset * 7);
@@ -2594,7 +2345,7 @@ function getChartDates() {
     for (let i = 1; i <= 7; i++) {
       const d = new Date(baseDate);
       d.setDate(baseDate.getDate() - baseDay + i);
-      dates.push(dstr(d));
+      dates.push(d.toISOString().slice(0, 10));
     }
   } else {
     const base = new Date(now.getFullYear(), now.getMonth() + statsMonthOffset, 1);
@@ -2614,14 +2365,14 @@ function chartPeriodLabel() {
   return statsMonthOffset === 0 ? '本月' : statsMonthOffset === -1 ? '上月' : '前' + (-statsMonthOffset) + '个月';
 }
 function getCategoryStats() {
-  // 全量统计：所有时间段各科目的计时秒数（2026-11-17 TA 点单：图表改成全期口径；segments 带 subject 归科；manual_time 覆盖日无科目细分，归未分类——覆盖优先）
+  // 只统计时间：每科目在该周期内的计时秒数（segments 带 subject 归科；manual_time 覆盖日无科目细分，归未分类）
+  const dates = getChartDates();
   const data = DB.get('timer_segments', {}) || {};
   const overrides = DB.get('manual_time', {}) || {};
   const bySubj = {};
-  const allDates = new Set([...Object.keys(data), ...Object.keys(overrides)]);
-  allDates.forEach(d => {
+  dates.forEach(d => {
     if (overrides[d] !== undefined) {
-      bySubj['未分类'] = (bySubj['未分类'] || 0) + (overrides[d] || 0) * 60;
+      bySubj['未分类'] = (bySubj['未分类'] || 0) + overrides[d] * 60;
     } else {
       (data[d] || []).forEach(s => {
         const k = s.subject || '未分类';
@@ -2629,11 +2380,8 @@ function getCategoryStats() {
       });
     }
   });
-  // 网课存量：只进总数不落日期——与打卡卡「总计学习时长」同口径（2026-11-18 TA 报障：图表口径漏网课差 10h）
-  const courseMin = DB.get('course_time', 0) || 0;
-  if (courseMin > 0) bySubj['网课'] = (bySubj['网课'] || 0) + courseMin * 60;
-  // 进行中的计时也归入
-  if (timerRunning) {
+  // 进行中的计时也归入今天（若今天在统计范围内）
+  if (timerRunning && dates.includes(today())) {
     const k = timerSubject || '未分类';
     bySubj[k] = (bySubj[k] || 0) + liveElapsedSec();
   }
@@ -2644,10 +2392,9 @@ function getCategoryStats() {
 }
 function buildBarSVG(cats) {
   const shown = cats.filter(c => c.sec > 0);
-  if (!shown.length) return '<div style="text-align:center;padding:30px 0;color:var(--text-mid);font-size:14px">暂无学习记录</div>';
-  const total = shown.reduce((s, c) => s + c.sec, 0);
+  if (!shown.length) return '<div style="text-align:center;padding:30px 0;color:var(--text-mid);font-size:14px">该周期暂无学习记录</div>';
   const maxV = Math.max(...shown.map(c => c.sec));
-  const W = 340, labelW = 78, valW = 118, rowH = 40, H = shown.length * rowH + 44;
+  const W = 340, labelW = 78, valW = 118, rowH = 40, H = shown.length * rowH + 16;
   let rows = '';
   shown.forEach((c, i) => {
     const y = i * rowH + 12;
@@ -2657,77 +2404,57 @@ function buildBarSVG(cats) {
       <rect x="${labelW}" y="${y}" width="${bw}" height="16" rx="8" fill="${CHART_COLORS[i % CHART_COLORS.length]}" opacity="0.9"/>
       <text x="${labelW + bw + 8}" y="${y + 13}" font-size="12" font-weight="600" fill="#e8e4ec">${fmtBar(c.sec)}</text>`;
   });
-  // 总计行（2026-11-18 TA 点单：柱状图补总时长，格式与饼图总计一致）
-  const totalY = shown.length * rowH + 28;
-  rows += `<line x1="${labelW - 60}" y1="${totalY - 14}" x2="${W - 8}" y2="${totalY - 14}" stroke="#3a3350" stroke-width="1"/>` +
-    `<text x="${W / 2}" y="${totalY}" text-anchor="middle" font-size="13" font-weight="700" fill="#e8e4ec">总计 ${fmtBar(total)}</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${rows}</svg>`;
 }
 const PIE_COLORS = ['#e08e94', '#9fd4bd', '#6496a8', '#d4bc7e', '#b79de0', '#84a9de', '#e0987e', '#a2c9a5'];
 function buildPieSVG(cats) {
   const shown = cats.filter(c => c.sec > 0);
-  if (!shown.length) return '<div style="text-align:center;padding:30px 0;color:var(--text-mid);font-size:14px">暂无学习记录</div>';
+  if (!shown.length) return '<div style="text-align:center;padding:30px 0;color:var(--text-mid);font-size:14px">该周期暂无学习记录</div>';
   const total = shown.reduce((s, c) => s + c.sec, 0);
-  // W 340→420：给两侧引导线标注留出名称+数值空间（2026-11-18 TA 点单：每条引导线附科目名）
-  const W = 420, cx = 210, cy = 112, r = 84;
+  const W = 340, cx = 170, cy = 112, r = 84;
   const polar = (rr, ang) => [cx + rr * Math.cos(ang), cy + rr * Math.sin(ang)];
   let acc = -Math.PI / 2;
   let sectors = '', labels = '', leaders = '';
   if (shown.length === 1) {
+    // 单科独占整圆：circle 兜底（arc 会退化）
     sectors = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${PIE_COLORS[0]}" opacity="0.92"/>`;
     labels = `<text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="12" font-weight="600" fill="#23202b">${esc(shown[0].label)}</text>`;
-  } else {
-    const marks = [];
-    shown.forEach((c, i) => {
-      const frac = c.sec / total;
-      const a0 = acc, a1 = acc + frac * 2 * Math.PI; acc = a1;
-      const am = (a0 + a1) / 2;
-      const [x1, y1] = polar(r, a0), [x2, y2] = polar(r, a1);
-      const large = (a1 - a0) > Math.PI ? 1 : 0;
-      const col = PIE_COLORS[i % PIE_COLORS.length];
-      sectors += `<path d="M${cx},${cy} L${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 ${large} 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${col}" opacity="0.92"/>`;
+  } else shown.forEach((c, i) => {
+    const frac = c.sec / total;
+    const a0 = acc, a1 = acc + frac * 2 * Math.PI; acc = a1;
+    const am = (a0 + a1) / 2;
+    const [x1, y1] = polar(r, a0), [x2, y2] = polar(r, a1);
+    const large = (a1 - a0) > Math.PI ? 1 : 0;
+    const col = PIE_COLORS[i % PIE_COLORS.length];
+    sectors += `<path d="M${cx},${cy} L${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 ${large} 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${col}" opacity="0.92"/>`;
+    // 扇区内写科目名（占比足够大才放，深色字压浅色扇区）
+    if (frac >= 0.13) {
+      const [lx, ly] = polar(r * 0.62, am);
+      labels += `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="600" fill="#23202b">${esc(c.label)}</text>`;
+    }
+    // 引导线：扇区边缘 → 外扩点 → 水平短线 → 数值（紧凑分钟，避免长标签溢出）
+    if (frac >= 0.07) {
       const cs = Math.cos(am), sn = Math.sin(am);
-      const side = Math.abs(cs) < 0.35 ? 0 : (cs > 0 ? 1 : -1);
-      const min = Math.round(c.sec / 60);
       const [ex, ey] = polar(r, am);
-      const jx = polar(r + 10, am)[0];
-      marks.push({ side, ex, ey, jx, y: cy + sn * (r + 10), label: esc(c.label) + ' ' + min + '分' });
-    });
-    // 每侧垂直阶梯防重叠（间隔 18px，side=0 中列 20px 更宽+左右交错）+双向钳制防底部堆积钳断间隔
-    const clampY = v => Math.max(19, Math.min(218, v));
-    [1, -1, 0].forEach(sd => {
-      const gap = sd === 0 ? 22 : 18;
-      const grp = marks.filter(m => m.side === sd).sort((a, b) => a.y - b.y);
-      if (!grp.length) return;
-      let prev = -999;
-      grp.forEach(m => { m.ly = Math.max(m.y, prev + gap); prev = m.ly; });
-      grp[grp.length - 1].ly = clampY(grp[grp.length - 1].ly);
-      for (let k = grp.length - 2; k >= 0; k--) grp[k].ly = Math.min(grp[k].ly, grp[k + 1].ly - gap);
-      if (grp[0].ly < 19) {
-        grp[0].ly = 19;
-        for (let k = 1; k < grp.length; k++) grp[k].ly = Math.max(grp[k].ly, grp[k - 1].ly + gap);
-      }
-      // side=0 相邻标注 x 交错（±45px），防上下行文字挤同一 x 区间
-      grp.forEach((m, k) => { m.dx = k % 2 === 1 ? 92 * (k % 4 === 1 ? 1 : -1) : 0; });
-    });
-    marks.forEach(m => {
-      const hx = m.side === 0 ? m.jx + (m.dx || 0) : m.jx + m.side * 22;
-      leaders += `<polyline points="${m.ex.toFixed(1)},${m.ey.toFixed(1)} ${m.jx.toFixed(1)},${m.ly.toFixed(1)} ${hx.toFixed(1)},${m.ly.toFixed(1)}" fill="none" stroke="#6e6878" stroke-width="1" opacity="0.85"/>` +
-        `<text x="${(hx + m.side * 5).toFixed(1)}" y="${(m.ly + 4).toFixed(1)}" text-anchor="${m.side === 0 ? 'middle' : (m.side > 0 ? 'start' : 'end')}" font-size="10.5" fill="#d0cbd8">${m.label}</text>`;
-    });
-  }
-  // 总计 + 图例（x 按新 W=420 调整右锚点）
+      const [jx, jy] = polar(r + 9, am);
+      const side = Math.abs(cs) < 0.35 ? 0 : (cs > 0 ? 1 : -1);
+      const hx = jx + side * 26;
+      leaders += `<polyline points="${ex.toFixed(1)},${ey.toFixed(1)} ${jx.toFixed(1)},${jy.toFixed(1)} ${hx.toFixed(1)},${jy.toFixed(1)}" fill="none" stroke="#6e6878" stroke-width="1"/>
+        <text x="${(hx + side * 5).toFixed(1)}" y="${(jy + 4).toFixed(1)}" text-anchor="${side === 0 ? 'middle' : (side > 0 ? 'start' : 'end')}" font-size="11" fill="#e8e4ec">${Math.round(c.sec / 60)}分钟</text>`;
+    }
+  });
+  // 总计 + 图例（参考图样式：百分比 | 色点 | 名称 …… 时长）
   const totalY = cy + r + 34;
   let legend = `<text x="${cx}" y="${totalY}" text-anchor="middle" font-size="14" font-weight="700" fill="#e8e4ec">总计 ${fmtBar(total)}</text>`;
   shown.forEach((c, i) => {
     const pct = (c.sec / total * 100).toFixed(1).replace(/\.0$/, '');
-    const y = totalY + 20 + i * 22;
+    const y = totalY + 24 + i * 27;
     legend += `<text x="4" y="${y}" font-size="11" fill="#6e6878">${pct}%</text>
       <rect x="52" y="${y - 10}" width="12" height="12" rx="3" fill="${PIE_COLORS[i % PIE_COLORS.length]}"/>
       <text x="72" y="${y}" font-size="12.5" fill="#e8e4ec">${esc(c.label)}</text>
-      <text x="${W - 4}" y="${y}" text-anchor="end" font-size="12" fill="#a8a0b8">${fmtBar(c.sec)}</text>`;
+      <text x="336" y="${y}" text-anchor="end" font-size="12" fill="#a8a0b8">${fmtBar(c.sec)}</text>`;
   });
-  const H = totalY + 34 + shown.length * 22;
+  const H = totalY + 40 + shown.length * 27;
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">
     ${sectors}${labels}${leaders}${legend}
   </svg>`;
@@ -2747,48 +2474,16 @@ function shiftChartPeriod(delta) {
 }
 function renderChart() {
   const cats = getCategoryStats();
-  document.getElementById('chart-title').textContent = '各科学习时长 · 全部时段';
+  document.getElementById('chart-title').textContent = '各科学习时长 · ' + chartPeriodLabel();
   document.getElementById('chart-svg-wrap').innerHTML = chartType === 'pie' ? buildPieSVG(cats) : buildBarSVG(cats);
-  // 全量口径无周期可翻（2026-11-17 改全期统计）——翻页箭头隐藏
-  document.getElementById('chart-prev').style.display = 'none';
-  document.getElementById('chart-next').style.display = 'none';
+  // 到达当前周期（今日/本周/本月）后右箭头隐藏——不能翻到未来
+  const atNow = (statTab === 'day' && statsDayOffset === 0) || (statTab === 'week' && statsWeekOffset === 0) || (statTab === 'month' && statsMonthOffset === 0);
+  document.getElementById('chart-next').style.visibility = atNow ? 'hidden' : 'visible';
 }
 function closeChartModal() { document.getElementById('chart-overlay').classList.remove('show'); }
 
-// 电脑端 ESC 收回弹窗（2026-11-18 TA 点单；物理键盘才有 ESC，手机天然不触发）
-document.addEventListener('keydown', function(e) {
-  if (e.key !== 'Escape') return;
-  var ovs = document.querySelectorAll('.modal-overlay.show');
-  if (!ovs.length) return;
-  ovs.forEach(function(o) { o.classList.remove('show'); });
-  e.preventDefault();
-});
-
-// 电脑端空格键唯一逻辑：暂停/继续计时（2026-11-27 TA 点单——焦点残留在按钮上时空格不再点按钮：翻页/开始/结束全让位）
-// capture 阶段抢先 + preventDefault 掐掉「聚焦按钮时空格=点击该按钮」的浏览器默认行为；输入框内空格仍是打字
-// 2026-11-29 TA 点单：未计时时双击空格=开始计时（单击仍无操作；400ms 内两击才算双击；开始后 600ms 保护窗防三连击秒暂停）
-let lastSpaceAt = 0, spaceGuardUntil = 0;
-document.addEventListener('keydown', function(e) {
-  if (e.key !== ' ' || e.repeat) return;
-  var t = e.target;
-  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
-  e.preventDefault();
-  var now = Date.now();
-  if (now < spaceGuardUntil) return; // 双击开始后的保护窗
-  if (typeof timerRunning !== 'undefined' && timerRunning) {
-    togglePauseTimer();
-    return;
-  }
-  if (now - lastSpaceAt <= 400) { // 未计时 + 双击 = 开始计时
-    lastSpaceAt = 0;
-    spaceGuardUntil = now + 600;
-    startTimer();
-    return;
-  }
-  lastSpaceAt = now;
-}, true);
-
-// ====== 努力全景（学习热力图：全期总览，点格子跳当天统计；11-06 TA 点单删月视图）======
+// ====== 努力全景（学习热力图：月视图/总览，点格子跳当天统计）======
+let heatMode = 'month', heatMonthOffset = 0;
 // 与积分面板同款（TA 2026-09-30 拍板「和积分消耗一样简单明了」）：离散5档 + 按当前视图峰值线性四等分——
 // 峰值日独占最亮色一眼跳出；旧固定阈值版（<30分/<1时/<2时）长尾全挤同档，分位版/渐变版均废弃
 const HEAT_COLORS = ['rgba(255,255,255,0.07)', '#223a5e', '#33568c', '#4f7cff', '#8fb7ff'];
@@ -2812,15 +2507,47 @@ function heatCell(ds, sec, size) {
   const label = ds.slice(5).replace('-', '/') + ' ' + (sec ? fmtMin(sec) : '无记录');
   return '<div class="hmc" data-ds="' + ds + '" style="width:' + size + 'px;height:' + size + 'px;background:' + heatColor(sec) + '" title="' + label + '" onclick="heatJump(\'' + ds + '\')"></div>';
 }
-function setHeatMode(m) { /* 11-06 TA 点单删月视图：模式切换废弃，保留空函数防旧缓存 onclick 报错 */ }
+function setHeatMode(m) {
+  heatMode = m;
+  document.querySelectorAll('.hm-mode').forEach(b => b.classList.toggle('sel', b.getAttribute('data-m') === m));
+  const isMonth = m === 'month';
+  document.getElementById('heat-prev').style.visibility = isMonth ? 'visible' : 'hidden';
+  document.getElementById('heat-next').style.visibility = isMonth ? 'visible' : 'hidden';
+  renderHeat();
+}
 function renderHeat() {
   const wrap = document.getElementById('heat-wrap');
   if (!wrap) return;
   const data = getHeatData();
   const todayStr = today();
   let html = '', labelText = '';
-  // 总览（唯一模式）：从首条记录的周一到本周，月标签行 + 周列（13px 小格子，横向滚动）
-  {
+  if (heatMode === 'month') {
+    // 平铺格子：1号开头每行7个排满，无日历式补位空格；无记录=无颜色（透明）
+    const now = new Date();
+    const base = new Date(now.getFullYear(), now.getMonth() + heatMonthOffset, 1);
+    const y = base.getFullYear(), m = base.getMonth();
+    const days = new Date(y, m + 1, 0).getDate();
+    const size = 22, gap = 4;
+    let monthSec = 0, cellsHtml = '';
+    heatMaxSec = 0;
+    for (let d = 1; d <= days; d++) { // 先扫一遍取本月峰值（连续渐变基准）
+      const ds = y + '-' + pad2(m + 1) + '-' + pad2(d);
+      heatMaxSec = Math.max(heatMaxSec, data[ds] || 0);
+    }
+    for (let d = 1; d <= days; d++) {
+      const ds = y + '-' + pad2(m + 1) + '-' + pad2(d);
+      const sec = data[ds] || 0;
+      monthSec += sec;
+      const label = ds.slice(5).replace('-', '/') + ' ' + (sec ? fmtMin(sec) : '无记录');
+      const bg = 'background:' + heatColor(sec);
+      cellsHtml += '<div class="hmc" data-ds="' + ds + '" style="width:' + size + 'px;height:' + size + 'px;' + bg + '" title="' + label + '" onclick="heatJump(\'' + ds + '\')"></div>';
+    }
+    html = '<div style="display:grid;grid-template-columns:repeat(7,' + size + 'px);gap:' + gap + 'px;justify-content:center">' + cellsHtml + '</div>';
+    labelText = y + '年' + (m + 1) + '月 · ' + (heatMonthOffset === 0 ? '本月 ' : '') + fmtMin(monthSec);
+    document.getElementById('heat-next').style.visibility = heatMonthOffset >= 0 ? 'hidden' : 'visible';
+    document.getElementById('heat-prev').style.visibility = heatMonthOffset <= minHeatOffset() ? 'hidden' : 'visible';
+  } else {
+    // 总览：从首条记录的周一到本周，月标签行 + 周列（13px 小格子，横向滚动）
     const keys = Object.keys(data).sort();
     heatMaxSec = keys.reduce((mx, k) => Math.max(mx, data[k] || 0), 0); // 全期峰值=总览渐变基准
     let start = keys.length ? new Date(keys[0] + 'T00:00:00') : new Date(Date.now() - 35 * 86400000);
@@ -2828,7 +2555,7 @@ function renderHeat() {
     start.setDate(start.getDate() - (start.getDay() + 6) % 7);
     const end = new Date(); end.setHours(0, 0, 0, 0);
     const size = 13, gap = 3;
-    let colsHtml = '', mrow = '';
+    let total = 0, colsHtml = '', mrow = '';
     let lastM = -1;
     const cur = new Date(start);
     while (cur <= end) {
@@ -2839,6 +2566,7 @@ function renderHeat() {
       for (let r = 0; r < 7; r++) {
         const ds = cur.getFullYear() + '-' + pad2(cur.getMonth() + 1) + '-' + pad2(cur.getDate());
         const sec = data[ds] || 0;
+        total += sec;
         colCells += heatCell(ds, sec, size);
         cur.setDate(cur.getDate() + 1);
       }
@@ -2847,14 +2575,11 @@ function renderHeat() {
     html = '<div style="display:flex;gap:' + gap + 'px;min-width:max-content">' +
       '<div><div style="display:flex;gap:' + gap + 'px;margin-bottom:3px">' + mrow + '</div>' +
       '<div style="display:flex;gap:' + gap + 'px">' + colsHtml + '</div></div></div>';
-    // 口径对齐（TA 11-06 三连点单「66 天/打卡时间/与总时长对齐」）：天数=打卡卡「累计打卡」，
-    // 时长=打卡卡「总计学习时长」同款口径（全期累计+manual_time 覆盖+网课存量+进行中）——两个数永远同源
-    const checkinDays = getCheckins().length;
-    labelText = '总览 · ' + checkinDays + ' 天里学了 ' + fmtMin(getStudyTotalSec());
+    labelText = '总览 · ' + keys.length + ' 天里学了 ' + fmtMin(total);
   }
   wrap.innerHTML = html;
   document.getElementById('heat-label').textContent = labelText;
-  // 选中恢复：重渲染后选中日若在当前视图内则重新圈上
+  // 选中恢复：翻月/切模式重渲染后，选中日若在当前视图内则重新圈上
   if (heatSel) {
     const el = wrap.querySelector('.hmc[data-ds="' + heatSel + '"]');
     if (el) el.classList.add('sel');
@@ -2863,6 +2588,17 @@ function renderHeat() {
   if (legend && !legend.childElementCount) {
     legend.innerHTML = HEAT_COLORS.map(c => '<div style="width:12px;height:12px;border-radius:3px;background:' + c + '"></div>').join('');
   }
+}
+function minHeatOffset() {
+  // 最早 2026年8月（TA 8月才开始学习），再往前不给翻
+  const now = new Date();
+  return -((now.getFullYear() - 2026) * 12 + (now.getMonth() - 7));
+}
+function shiftHeatMonth(delta) {
+  const next = heatMonthOffset + delta;
+  if (next > 0 || next < minHeatOffset()) return;
+  heatMonthOffset = next;
+  renderHeat();
 }
 let heatSel = null; // 当前选中日（点击圈高亮，再点同格取消）
 function heatJump(ds) {
@@ -2884,7 +2620,7 @@ function getStatsData(period) {
   if (period === 'day') {
     const d = new Date();
     d.setDate(d.getDate() + statsDayOffset);
-    dates = [dstr(d)];
+    dates = [d.toISOString().slice(0,10)];
   } else if (period === 'week') {
     const day = now.getDay() || 7;
     const baseDate = new Date(now);
@@ -2893,7 +2629,7 @@ function getStatsData(period) {
     for (let i = 1; i <= 7; i++) {
       const d = new Date(baseDate);
       d.setDate(baseDate.getDate() - baseDay + i);
-      dates.push(dstr(d));
+      dates.push(d.toISOString().slice(0,10));
     }
   } else {
     const base = new Date(now.getFullYear(), now.getMonth() + statsMonthOffset, 1);
@@ -2947,11 +2683,9 @@ function renderStats() {
       html += `<div class="stat-row" style="border-bottom:1px solid var(--border);padding-bottom:8px"><span>各科目</span><b>${subjEntries.map(e => e[0] + ' ' + fmtMin(e[1])).join(' · ')}</b></div>`;
     }
     if (segs.length) {
-      html += `<div class="section-label" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">${L.seg_detail || '分段明细'}<button id="segEditBtn" onclick="toggleSegEdit()" style="font-size:11px;padding:2px 10px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text-mid);cursor:pointer">${window.__segEdit?'完成':'编辑'}</button></div>`;
-      html += segs.map((s, idx) => {
-        const del = window.__segEdit ? `<button onclick="delSeg(${idx})" title="删除该段" style="width:22px;height:22px;border-radius:50%;border:1.5px solid #e5484d;color:#e5484d;background:transparent;cursor:pointer;font-size:14px;line-height:1;flex:none">−</button>` : '';
-        const bump = window.__segEdit ? `<button onclick="bumpSeg(${idx})" title="补 1 分钟（学习没计时的找补）" style="width:22px;height:22px;border-radius:50%;border:1.5px solid #58cc02;color:#58cc02;background:transparent;cursor:pointer;font-size:14px;line-height:1;flex:none">＋</button>` : '';
-        return `<div class="stat-row" style="${window.__segEdit?'border:1px dashed var(--border);padding:6px 8px':''}"><span style="display:flex;align-items:center;gap:6px;min-width:0">${window.__segEdit?bump+del:''}${s.subject ? '[' + s.subject + ']' : ''}</span><b>${fmtMin(s.duration)}</b></div>`;
+      html += `<div class="section-label" style="margin-top:12px">${L.seg_detail || '分段明细'}</div>`;
+      html += segs.map(s => {
+        return `<div class="stat-row"><span>${s.subject ? '[' + s.subject + ']' : ''}</span><b>${fmtMin(s.duration)}</b></div>`;
       }).join('');
     }
     if (liveSec > 0) {
@@ -3131,60 +2865,18 @@ document.addEventListener('visibilitychange', async () => {
         Object.keys(CFG).forEach(k => delete CFG[k]);
         Object.assign(CFG, fresh);
       } catch (e) {}
-      try { renderTabs(); renderMotto(); renderTasks(); renderStats(); renderHeat(); renderMemos(); updateCheckinUI(); updateTimerCount(); updateStudyTotal(); drawWheel(); try { autoCheckinIfDue(); } catch (e) {} } catch (e) {}
+      try { renderTabs(); renderMotto(); renderTasks(); renderStats(); renderHeat(); renderMemos(); updateCheckinUI(); updateTimerCount(); updateStudyTotal(); drawWheel(); } catch (e) {}
       toast('☁️ 已同步后台修改 ' + n + ' 条');
       SYNC.pushAll();
     }
   } catch (e) {}
 });
 
-// 11-11 同步硬化（wb 第 132 次迭代·参考 VMS Port skill 可取之处）：三时机自动对账——
-// 切前台/网络恢复/窗口获焦（30s 节流防抖）+ 前台 5 分钟兜底——「打开工作台的瞬间数据自动上云」
-// （锁屏后台自动传输 PWA 做不到：系统冻结网页 JS；打开瞬间对账已覆盖真实使用路径）
-(function () {
-  let last = 0;
-  const go = () => { const n = Date.now(); if (n - last < 30000) return; last = n; SYNC.reconcile(); };
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) go(); });
-  window.addEventListener('online', () => { last = 0; go(); });
-  window.addEventListener('focus', () => go());
-  setInterval(() => { if (!document.hidden) go(); }, 300000);
-})();
-
-// 11-11 发布到手机：安装引导（iOS 无安装 API → 底部横幅引导「分享▸添加到主屏幕」；Android → beforeinstallprompt 拦截+自定义安装键）
-// dismiss 存 localStorage 不再打扰；已安装（standalone）全静默
-(function () {
-  const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  if (standalone) return;
-  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  let deferred = null;
-  function showBanner() {
-    if (document.getElementById('pwa-install-tip')) return;
-    if (localStorage.getItem('wb_install_tip_dismissed')) return;
-    const tip = document.createElement('div');
-    tip.id = 'pwa-install-tip';
-    tip.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:9999;background:rgba(26,23,33,.94);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 16px rgba(0,0,0,.4);max-width:92vw';
-    tip.innerHTML = (isIOS
-      ? '<span>📲 装到手机：分享 ▸ <b>添加到主屏幕</b>，全屏像 App</span>'
-      : '<span>📲 工作台可装到手机</span><button id="pwa-install-btn" style="background:#67c23a;color:#fff;border:0;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer">安装</button>')
-      + '<span style="cursor:pointer;opacity:.55;padding:0 2px;font-size:14px" onclick="localStorage.setItem(\'wb_install_tip_dismissed\',\'1\');this.parentNode.remove()">✕</span>';
-    document.body.appendChild(tip);
-    const btn = document.getElementById('pwa-install-btn');
-    if (btn) btn.onclick = async () => { if (!deferred) return; deferred.prompt(); const c = await deferred.userChoice; if (c && c.outcome === 'accepted') tip.remove(); };
-  }
-  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; showBanner(); });
-  if (isIOS) setTimeout(showBanner, 1500);  // iOS 无事件可等，首次访问延时提示
-})();
-
 // ====== 手动刷新（标题栏 🔄）：拉云端最新→合并→重渲染 ======
 async function refreshApp(btn, silent) {
   if (btn) { btn.classList.add('spinning'); btn.disabled = true; }
   try {
     const n = await SYNC.pull();
-    if (n === false) {   // 云端不可达：绝不推送（旧数据覆盖云端=11-07 三端横跳事故的机制）
-      if (!silent) toast('⚠️ 云端暂不可达：已跳过推送，防旧数据覆盖');
-      if (btn) { btn.classList.remove('spinning'); btn.disabled = false; }
-      return;
-    }
     const stamp = (() => { try { const ls = localStorage.getItem('wb_last_sync'); return ls ? ' · 同步 ' + new Date(+ls).toTimeString().slice(0,5) : ''; } catch { return ''; } })();
     if (n) {
       try {
@@ -3192,7 +2884,7 @@ async function refreshApp(btn, silent) {
         Object.keys(CFG).forEach(k => delete CFG[k]);
         Object.assign(CFG, fresh);
       } catch (e) {}
-      try { renderTabs(); renderMotto(); renderTasks(); renderStats(); renderHeat(); renderMemos(); updateCheckinUI(); updateTimerCount(); updateStudyTotal(); drawWheel(); try { autoCheckinIfDue(); } catch (e) {} } catch (e) {}
+      try { renderTabs(); renderMotto(); renderTasks(); renderStats(); renderHeat(); renderMemos(); updateCheckinUI(); updateTimerCount(); updateStudyTotal(); drawWheel(); } catch (e) {}
       toast((silent ? '☁️ 已自动同步 ' : '🔄 已刷新：云端合并 ') + n + ' 条数据' + stamp);
     } else {
       if (!silent) toast('🔄 已刷新：本地即最新' + stamp);
@@ -3216,10 +2908,6 @@ document.addEventListener('visibilitychange', () => {
 // ====== 云同步：加载时拉云端合并，有更新则刷新界面；再全量对账推送（历史数据兜底上云）======
 (async () => {
   const n = await SYNC.pull();
-  if (n === false) {   // 云端不可达：绝不 pushAll（旧本地数据覆盖云端=11-07 多端横跳事故根源）
-    toast('⚠️ 云端暂不可达：本次仅用本地数据，未推送');
-    return;
-  }
   if (n) {
     // 云端合并进 localStorage 后，把最新配置刷进运行中的 CFG 再重渲染
     try {
@@ -3227,7 +2915,7 @@ document.addEventListener('visibilitychange', () => {
       Object.keys(CFG).forEach(k => delete CFG[k]);
       Object.assign(CFG, fresh);
     } catch (e) {}
-    try { renderTabs(); renderMotto(); renderTasks(); renderStats(); renderHeat(); renderMemos(); updateCheckinUI(); updateTimerCount(); updateStudyTotal(); drawWheel(); try { autoCheckinIfDue(); } catch (e) {} } catch (e) {}
+    try { renderTabs(); renderMotto(); renderTasks(); renderStats(); renderHeat(); renderMemos(); updateCheckinUI(); updateTimerCount(); updateStudyTotal(); drawWheel(); } catch (e) {}
     toast('☁️ 已从云端同步 ' + n + ' 条数据');
   }
   SYNC.pushAll(); // 拉完合并后本地⊇云端，全量推上去让历史数据也落地
