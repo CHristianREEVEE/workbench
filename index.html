@@ -609,6 +609,8 @@
   .hmcol { display: flex; flex-direction: column; gap: 3px; }
   .hmc { width: 13px; height: 13px; border-radius: 3px; cursor: pointer; flex-shrink: 0; }
   .hmc.sel { outline: 2px solid rgba(255,255,255,.92); outline-offset: 1px; } /* 点击选中高亮环（积分面板同族样式） */
+  .hmc.peak { box-shadow: 0 0 7px rgba(179,200,251,.55); } /* 149d：超 4 小时的峰值格微光，一眼定位（与番茄卡 today 柱同族光效） */
+  .hm-lg { font-size: 11px; color: var(--text-dim); margin: 0 4px; line-height: 12px; }
   .hmwd { width: 12px; height: 13px; font-size: 9px; color: var(--text-dim); display: flex; align-items: center; justify-content: center; }
   .hmml { font-size: 9px; color: var(--text-dim); height: 12px; line-height: 12px; white-space: nowrap; overflow: visible; }
   .subj-chip { font-size: 12px; color: var(--text-mid); background: var(--bg-2); border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; cursor: pointer; flex-shrink: 0; }
@@ -2838,9 +2840,10 @@ document.addEventListener('keydown', function(e) {
 // 峰值日独占最亮色一眼跳出；旧固定阈值版（<30分/<1时/<2时）长尾全挤同档，分位版/渐变版均废弃
 const HEAT_COLORS = ['#242a38', '#2c4272', '#b3c8fb']; // 149 三修（TA 点单）：空格/学习日暗蓝/超 4 小时亮——两档制，图例同步三格（TA：「改两次都改不到要点，颜色区分一点都不明显」）：五档亮度大间距一眼可分——空格深灰蓝(明确「无」)、一档暗蓝、二档中蓝、三档亮蓝、四档近白蓝；原版空格半透白发灰、一档与空格几乎同色
 function computeHeatLevels(data) { /* 149 三修（TA 点单「只把过了四小时的弄亮，其他全暗」）：两档制——学习日统一暗蓝，超过 4 小时才亮；此前的分位/峰值分档全部废弃 */ }
+const HEAT_BRIGHT_SEC = 4 * 3600; // 亮格门槛：超过 4 小时（TA 点单；要调就改这一个数）
 function heatLevel(sec) {
   if (!sec) return 0;
-  return sec > 4 * 3600 ? 2 : 1; // 超 4 小时=亮，其余学习日=暗
+  return sec > HEAT_BRIGHT_SEC ? 2 : 1; // 超 4 小时=亮，其余学习日=暗
 }
 function heatColor(sec) { return HEAT_COLORS[heatLevel(sec)]; }
 function getHeatData() {
@@ -2852,7 +2855,8 @@ function getHeatData() {
 function pad2(n) { return String(n).padStart(2, '0'); }
 function heatCell(ds, sec, size) {
   const label = ds.slice(5).replace('-', '/') + ' ' + (sec ? fmtMin(sec) : '无记录');
-  return '<div class="hmc" data-ds="' + ds + '" style="width:' + size + 'px;height:' + size + 'px;background:' + heatColor(sec) + '" title="' + label + '" onclick="heatJump(\'' + ds + '\')"></div>';
+  const lv = heatLevel(sec);
+  return '<div class="hmc' + (lv === 2 ? ' peak' : '') + '" data-ds="' + ds + '" style="width:' + size + 'px;height:' + size + 'px;background:' + HEAT_COLORS[lv] + '" title="' + label + '" onclick="heatJump(\'' + ds + '\')"></div>';
 }
 function setHeatMode(m) { /* 11-06 TA 点单删月视图：模式切换废弃，保留空函数防旧缓存 onclick 报错 */ }
 function renderHeat() {
@@ -2903,7 +2907,7 @@ function renderHeat() {
   }
   const legend = document.getElementById('heat-legend');
   if (legend && !legend.childElementCount) {
-    legend.innerHTML = HEAT_COLORS.map(c => '<div style="width:12px;height:12px;border-radius:3px;background:' + c + '"></div>').join('');
+    legend.innerHTML = '<span class="hm-lg">少</span>' + HEAT_COLORS.map(c => '<div style="width:12px;height:12px;border-radius:3px;background:' + c + '"></div>').join('') + '<span class="hm-lg">多</span>'; // 149d：图例补「少→多」标注（对齐积分面板）
   }
 }
 let heatSel = null; // 当前选中日（点击圈高亮，再点同格取消）
