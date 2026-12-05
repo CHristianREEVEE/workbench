@@ -3285,14 +3285,14 @@ function healSegDayKeys() {
 }
 healSegDayKeys();
 
-// ====== 12-06 错账连带打卡清除（一次性迁移，每台设备各跑一次；147）======
+// ====== 12-06 错账连带打卡清除（147 立，148 改为可重跑+窗口护栏）======
 // 12-05 半小时被错记到 12-06 时，停表落账触发了 12-06 的自动打卡（TA 当天并未学习，点单「26 号的删掉」）。
-// 云端已手术清除；本迁移清各设备本地残留——不清则「保护新卡」合并规则（本地晚于云端最新日期的卡保留）会把本地 12-06 复活回云端。
-// 仅当 12-06 无任何学习证据（无计时段、无补时）才清；完成标记存本机（不带 wb_ 前缀不同步），保证每台设备各清一次。
-(function fixBogusCheckin1206() {
+// 云端手术清过一次，但仍在跑旧代码的设备会把本地旧数据回灌云端（12-06 00:4x 实锤复发）——
+// 所以本函数在 pull 之后、pushAll 之前也跑一次：无论云端当时干不干净，推上云的一定是干净的。
+// 护栏两条：①仅当 12-06 无任何学习证据（无计时段、无补时）才清，TA 真学了/手动打卡不碰；②只在 12-07 前生效，之后永不碰 12-06。
+function fixBogusCheckin1206() {
   try {
-    if (localStorage.getItem('wbfix_1206_done')) return;
-    localStorage.setItem('wbfix_1206_done', '1');
+    if (today() > '2026-12-07') return; // 窗口护栏：善后期过后不再干预 12-06 的打卡
     const ck = DB.get('checkins', []);
     if (!Array.isArray(ck) || !ck.includes('2026-12-06')) return;
     const segs = DB.get('timer_segments', {}) || {};
@@ -3301,7 +3301,8 @@ healSegDayKeys();
     DB.set('checkins', ck.filter(d => d !== '2026-12-06'));
     console.log('[wb-fix] 已清除 12-06 错账连带的自动打卡');
   } catch (e) {}
-})();
+}
+fixBogusCheckin1206();
 
 // ====== 云同步：加载时拉云端合并，有更新则刷新界面；再全量对账推送（历史数据兜底上云）======
 (async () => {
@@ -3320,6 +3321,7 @@ healSegDayKeys();
     try { renderTabs(); renderMotto(); renderTasks(); renderStats(); renderHeat(); renderMemos(); updateCheckinUI(); updateTimerCount(); updateStudyTotal(); drawWheel(); try { autoCheckinIfDue(); } catch (e) {} } catch (e) {}
     toast('☁️ 已从云端同步 ' + n + ' 条数据');
   }
+  try { healSegDayKeys(); fixBogusCheckin1206(); } catch (e) {} // 148：pull 后、pushAll 前再归位+清错账卡一次——云端若被旧代码设备回灌了脏数据，在这里拦住，不带回云端
   SYNC.pushAll(); // 拉完合并后本地⊇云端，全量推上去让历史数据也落地
 })();
 
