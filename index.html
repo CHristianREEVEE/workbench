@@ -2836,22 +2836,11 @@ document.addEventListener('keydown', function(e) {
 // ====== 努力全景（学习热力图：全期总览，点格子跳当天统计；11-06 TA 点单删月视图）======
 // 与积分面板同款（TA 2026-09-30 拍板「和积分消耗一样简单明了」）：离散5档 + 按当前视图峰值线性四等分——
 // 峰值日独占最亮色一眼跳出；旧固定阈值版（<30分/<1时/<2时）长尾全挤同档，分位版/渐变版均废弃
-const HEAT_COLORS = ['#242a38', '#2c4272', '#4166b8', '#6e96f5', '#b3c8fb']; // 149 配色重做（二修：TA「一坨」——首版亮格过多太花；改回积分面板同系蓝、整体压暗）（TA：「改两次都改不到要点，颜色区分一点都不明显」）：五档亮度大间距一眼可分——空格深灰蓝(明确「无」)、一档暗蓝、二档中蓝、三档亮蓝、四档近白蓝；原版空格半透白发灰、一档与空格几乎同色
-let heatMaxSec = 0; // 活跃日最大时长（活跃日不足 8 天时的分档兜底基准）
-let heatQ = null;   // 149：活跃日时长四分位阈值 [q25,q50,q75]——分档按 TA 自己的分布取，不按峰值
-function computeHeatLevels(data) { // 149 TA 点单「颜色区分不明显」第二病根：按峰值四分位分档，79 个学习日 43 天(54%)挤同一档；改按分布四分位=每天数均匀铺满四档，深浅才有信息量
-  const a = Object.values(data || {}).filter(x => x > 0).sort((x, y) => x - y);
-  heatQ = a.length >= 8 ? [a[Math.floor(a.length * .6)], a[Math.floor(a.length * .85)], a[Math.floor(a.length * .96)]] : null; // 149 二修：阈值取 60%/85%/96% 分位——六成学习日统一为安静的深蓝底色（像分身那样），两成半中档，真正重的日子才亮，最高档只给前 4% 峰值日=一眼看出哪天最多（首版 50/80/95 亮格过多被 TA 评「一坨」）
-  heatMaxSec = a.length ? a[a.length - 1] : 0;
-}
+const HEAT_COLORS = ['#242a38', '#2c4272', '#b3c8fb']; // 149 三修（TA 点单）：空格/学习日暗蓝/超 4 小时亮——两档制，图例同步三格（TA：「改两次都改不到要点，颜色区分一点都不明显」）：五档亮度大间距一眼可分——空格深灰蓝(明确「无」)、一档暗蓝、二档中蓝、三档亮蓝、四档近白蓝；原版空格半透白发灰、一档与空格几乎同色
+function computeHeatLevels(data) { /* 149 三修（TA 点单「只把过了四小时的弄亮，其他全暗」）：两档制——学习日统一暗蓝，超过 4 小时才亮；此前的分位/峰值分档全部废弃 */ }
 function heatLevel(sec) {
   if (!sec) return 0;
-  if (heatQ) { if (sec <= heatQ[0]) return 1; if (sec <= heatQ[1]) return 2; if (sec <= heatQ[2]) return 3; return 4; }
-  if (!heatMaxSec) return 0;
-  if (sec <= heatMaxSec * .25) return 1;
-  if (sec <= heatMaxSec * .5) return 2;
-  if (sec <= heatMaxSec * .75) return 3;
-  return 4;
+  return sec > 4 * 3600 ? 2 : 1; // 超 4 小时=亮，其余学习日=暗
 }
 function heatColor(sec) { return HEAT_COLORS[heatLevel(sec)]; }
 function getHeatData() {
