@@ -2843,7 +2843,7 @@ function computeHeatLevels(data) { /* 149 三修（TA 点单「只把过了四�
 const HEAT_BRIGHT_SEC = 4 * 3600; // 亮格门槛：超过 4 小时（TA 点单；要调就改这一个数）
 function heatLevel(sec) {
   if (!sec) return 0;
-  return sec > HEAT_BRIGHT_SEC ? 2 : 1; // 超 4 小时=亮，其余学习日=暗
+  return sec >= HEAT_BRIGHT_SEC ? 2 : 1; // 4 小时及以上=亮（TA：正好 4.0 小时那天也要亮，原 > 把它漏了），其余学习日=暗
 }
 function heatColor(sec) { return HEAT_COLORS[heatLevel(sec)]; }
 function getHeatData() {
