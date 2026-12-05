@@ -1104,12 +1104,20 @@ try {
   }
 } catch (e) {}
 // ====== Storage ======
+function deviceId() { // 150「最后使用者为准」同步模型（TA 设计）：每台设备一个身份，只存本机不同步
+  let d = localStorage.getItem('wblocal_dev');
+  if (!d) { d = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); localStorage.setItem('wblocal_dev', d); }
+  return d;
+}
 const DB = {
   get(key, def) {
     try { const v = localStorage.getItem('wb_' + key); return v ? JSON.parse(v) : def; }
     catch { return def; }
   },
-  set(key, val) { localStorage.setItem('wb_' + key, JSON.stringify(val)); }
+  set(key, val) {
+    localStorage.setItem('wb_' + key, JSON.stringify(val));
+    if (!SYNC._adopting && key !== 'timer_state') { localStorage.setItem('wblocal_lts', String(Date.now())); SYNC.needPush = true; } // 用户数据有改动=我成为最新基准；照抄云端期间的写入和实时计时状态(不上云)不算
+  }
 };
 
 // ====== 云同步层（数据自动备份到 wb.reeve10001.top/wbsync）======
@@ -1138,144 +1146,82 @@ const SYNC = {
     el.style.background = (M[s] || M.ok)[0];
     el.title = '云端同步：' + (M[s] || M.ok)[1];
   },
-  reconcile() {                   // 打开即对账（参考 VMS Port release 收敛语义）：pull 合并云端→本地积压脏数据补推——长冻结会话/离线期的分叉窗口压到打开瞬间
+  needPush: true,               // 150：对账后本地是否需要整体推送（我是最新改动者才推）
+  _adopting: false,
+  reconcile() {                  // 打开/回前台即对账：谁是最后改动的谁为准（150 最后使用者为准模型）
     if (this._busy) return;
     this._busy = true;
     this.pull().finally(() => {
       this._busy = false;
-      if (Object.keys(this.dirty).length) this.push();
+      if (Object.keys(this.dirty).length) this.flushNow();
+      else if (this.needPush) this.pushAll();
     });
   },
-  async push(isRetry) {
-    const d = this.dirty; this.dirty = {};
-    if (!Object.keys(d).length) return;
-    this._setState('syncing');
-    try {
-      // mode=replace：用户操作产生的最新状态，数组类直接替换云端（否则服务端并集合并会让"取消打卡"等删除操作永不生效）
-      const r = await fetch(this.url + 'sync?k=' + this.key + '&mode=replace&bv=' + (this.ver || 0), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d), keepalive: true });  // keepalive：冻结/卸载在途也保送达（11-11 僵尸段案）
-      if (r.status === 409 && !isRetry) {
-        // 版本落后：云端有更新的数据，先拉合并再重推一次（限一次防循环）
-        for (const k in d) this.dirty[k] = d[k];
-        await this.pull();
-        this.timer = setTimeout(() => this.push(true), 800);
-        return;
-      }
-      try { const j = await r.json(); if (j && j.ver) this.ver = j.ver; this._setState('ok'); } catch (e) {}
-    } catch (e) {
-      this._setState('error');
-      for (const k in d) this.dirty[k] = d[k];
-      this.timer = setTimeout(() => this.push(), 15000);  // 失败回滚+重排重试（原版回滚后无重试，数据会卡死到下次操作）
-    }
+  async push(isRetry) {          // 150：即时上报与全量对账合一——用户操作后「我的全部状态」即基准，整库覆盖云端
+    return this.pushAll(isRetry);
   },
-  async pushAll(isRetry) {   // 全量对账：把本地所有数据整体推上云端（拉取合并后调用，两边收敛一致）
+  async pushAll(isRetry) {       // 整库覆盖推送（mode=full）：带上写入者身份与本地最后改动时间
     const payload = {};
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k === 'wb_timer_state') continue;  // 11-11 timer_state 排除出对账推送：防陈旧端反向污染（pull 云端权威，操作走即时 flush 通道）
-      if (k === 'wb_manual_time') continue;  // 1126 补时键云端权威: 对账不回灌, 防数字取大复活已清键(仅用户操作通道可写)
+      if (k === 'wb_timer_state') continue;  // 正在计时的实时状态不上云：由正在计时的设备独占
       if (k.startsWith('wb_')) { try { payload[k.slice(3)] = JSON.parse(localStorage.getItem(k)); } catch (e) {} }
     }
     const cfgRaw = localStorage.getItem('workbench_config');
     if (cfgRaw) { try { payload.workbench_config = JSON.parse(cfgRaw); } catch (e) {} }
     if (!Object.keys(payload).length) return;
+    this._setState('syncing');
+    const dev = deviceId(), lts = localStorage.getItem('wblocal_lts') || '0';
     try {
-      const r = await fetch(this.url + 'sync?k=' + this.key + '&bv=' + (this.ver || 0), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      if (r.status === 409 && !isRetry) { await this.pull(); return this.pushAll(true); }  // 版本落后：拉最新合并后重推一次
-      try { const j = await r.json(); if (j && j.ver) this.ver = j.ver; } catch (e) {}
-    } catch (e) {}
+      const r = await fetch(this.url + 'sync?k=' + this.key + '&mode=full&bv=' + (this.ver || 0) + '&w=' + dev + '&wt=' + lts, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true });
+      if (r.status === 409 && !isRetry) {
+        await this.pull();                // 云端刚被别的设备写过：按时间戳重新裁决谁为准
+        if (this.needPush) this.timer = setTimeout(() => this.pushAll(true), 800);
+        else this._setState('ok');
+        return;
+      }
+      if (!r.ok) throw new Error('http ' + r.status);
+      const j = await r.json(); if (j && j.ver) this.ver = j.ver;
+      this.needPush = false; this._setState('ok');
+    } catch (e) {
+      this._setState('error');
+      this.timer = setTimeout(() => this.pushAll(), 15000);  // 失则 15 秒后重试，状态灯红色可见
+    }
   },
-  async pull() {                 // 启动时拉云端全量，合并进本地
+  async pull() {                 // 150 最后使用者为准：云端由别的设备写、且比我本地最后一次改动新 → 本地整体照抄云端；否则我是基准保留本地
     try {
-      const r = await fetch(this.url + 'all?k=' + this.key, { cache: 'no-store' });  // 1126 禁缓存：防浏览器启发式缓存卡死对账（900分钟事故第二根因）
-      if (r.status === 401 || r.status === 403) throw new Error('unauthorized');   // 2026-10-19：鉴权失败显式抛错，不再静默 return false 冒充「本地即最新」
+      const r = await fetch(this.url + 'all?k=' + this.key, { cache: 'no-store' });
+      if (!r.ok) return false;
       const j = await r.json();
-      if (!j.ok || !j.data) return false;
-      this.ver = j.ver || 0;   // 记录云端版本号：push 带 bv，落后即被服务端 409 拒绝
-      const local = {};
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k.startsWith('wb_')) local[k.slice(3)] = localStorage.getItem(k);
-        else if (k === 'workbench_config') local['workbench_config'] = localStorage.getItem(k);
+      if (!j || !j.ok) return false;
+      this.ver = j.ver || 0;
+      const cv = j.data || {};
+      const w = cv._writer || '', wts = Number(cv._wts) || 0;
+      const me = deviceId();
+      const mine = Number(localStorage.getItem('wblocal_lts')) || 0;
+      let running = false; try { running = !!(JSON.parse(localStorage.getItem('wb_timer_state') || '{}') || {}).running; } catch (e) {}
+      const hasCloud = Object.keys(cv).some(k => k.charAt(0) !== '_');
+      this.needPush = !(w === me && wts >= mine);  // 云端就是我写的且不比我旧 → 没什么要推
+      const adopt = w ? (w !== me && wts > mine) : hasCloud; // 过渡期（云端尚无写入者记录）：云端有数据就以云端为准——防空白设备首开把云端冲掉；云端全空才让本地推
+      if (!adopt) return 0;                         // 我就是最新（或云端为空）→ 保留本地
+      this._adopting = true; let n = 0;
+      for (const k in cv) {
+        if (k.charAt(0) === '_') continue;
+        if (k === 'timer_state' && running) continue;  // 本机正在计时：实时状态不被别的设备覆盖
+        const lk = k === 'workbench_config' ? 'workbench_config' : 'wb_' + k;
+        const sv = JSON.stringify(cv[k]);
+        if (localStorage.getItem(lk) !== sv) { localStorage.setItem(lk, sv); n++; }
       }
-      let changed = 0;
-      for (const k in j.data) {
-        const cv = j.data[k], lraw = local[k];
-        let lv; try { lv = lraw !== undefined ? JSON.parse(lraw) : undefined; } catch { lv = undefined; }
-        const s_cv = JSON.stringify(cv), s_lv = JSON.stringify(lv);
-        if (s_cv === s_lv) continue;
-        // manual_time(补时覆盖): 云端为准——管理员后台修正/清除直接生效, 本地脏值不再被取大规则护住(1126 900分钟事故根修)
-        if (k === 'manual_time' && cv && typeof cv === 'object') {
-          localStorage.setItem('wb_manual_time', JSON.stringify(cv));
-          changed++; continue;
-        }
-        // checkins（打卡记录）特殊合并：云端为准——本地删掉的日期不再被并集复活（取消打卡从此生效）；
-        // 仅保留本地独有且晚于云端最新日期的项（刚打卡还没来得及推云的场景不丢新卡）
-        if (k === 'checkins' && Array.isArray(cv) && Array.isArray(lv)) {
-          const maxCv = cv.reduce((m, x) => (typeof x === 'string' && x > m ? x : m), '');
-          const out = cv.slice();
-          lv.forEach(x => { if (typeof x === 'string' && x > maxCv && !out.includes(x)) out.push(x); });
-          out.sort();
-          localStorage.setItem('wb_checkins', JSON.stringify(out));
-          changed++;
-          continue;
-        }
-        // workbench_config（自定义板块/总页数）：customGroups 按内容并集，数字取大，其余本地优先
-        if (k === 'workbench_config') {
-          let mergedCfg;
-          try { mergedCfg = lraw !== undefined ? JSON.parse(lraw) : {}; } catch { mergedCfg = {}; }
-          for (const kk in cv) {
-            const a = cv[kk], b2 = mergedCfg[kk];
-            if (kk === 'customGroups' && Array.isArray(a)) {
-              const out = Array.isArray(b2) ? b2.slice() : [];
-              a.forEach(g => {
-                const hit = out.find(x => x.label === g.label);
-                if (!hit) { out.push(g); return; }
-                (g.items || []).forEach(it => { if (!hit.items.some(x => x.id === it.id)) hit.items.push(it); });
-              });
-              mergedCfg[kk] = out;
-            }
-            else if (typeof a === 'number' && typeof b2 === 'number') mergedCfg[kk] = (kk === 'configVersion') ? Math.max(a, b2) : a; // 版本号取大；设置型数字（mathTotal/vocabTotal）云端优先——取大会让"改小"永不生效
-            else if (b2 === undefined) mergedCfg[kk] = a;
-          }
-          if (JSON.stringify(mergedCfg) !== s_lv) { localStorage.setItem('workbench_config', JSON.stringify(mergedCfg)); changed++; }
-          continue;
-        }
-        // 冲突策略：数字取大、数组按内容去重并集、对象按键合并、其他云端优先
-        let merged;
-        if (typeof cv === 'number' && typeof lv === 'number') merged = Math.max(cv, lv);
-        else if (Array.isArray(cv) && Array.isArray(lv)) {
-          merged = lv.slice();
-          cv.forEach(x => { if (!merged.some(y => JSON.stringify(y) === JSON.stringify(x))) merged.push(x); });
-        }
-        else if (cv && lv && typeof cv === 'object' && typeof lv === 'object' && !Array.isArray(cv) && !Array.isArray(lv)) {
-          merged = { ...lv };
-          for (const k2 in cv) {
-            const a = cv[k2], b = lv[k2];
-            // 11-04 时长吞没事故修复（二连）：云端空段数组不得覆盖本地非空（停表秒退 push 防抖未发 + 云端恰为空[]时，本地今日记录被抹为 0）；用户真删数据走 push replace 通道，不经 pull
-            if (Array.isArray(a) && Array.isArray(b) && a.length === 0 && b.length > 0) { merged[k2] = b; continue; }
-            // 11-04 二连事故（昨天补 1 分钟当场显示 100、今天被覆盖回 99）：日期键下两边的段数组改为段级并集+同段(start 对齐)取 duration 大——本地补的段永不被云端旧值整段覆盖；跨设备删除由 delSeg/flushNow 即时上云保障
-            if (Array.isArray(a) && Array.isArray(b) && b.length > 0) {
-              const out = b.slice();
-              for (const seg of a) {
-                const hit = out.find(y => y.start === seg.start);
-                if (hit) { if ((seg.duration||0) > (hit.duration||0)) { hit.duration = seg.duration; if (seg.end) hit.end = seg.end; } }
-                else out.push(seg);
-              }
-              merged[k2] = out; continue;
-            }
-            merged[k2] = (typeof a === 'number' && typeof b === 'number') ? Math.max(a, b) : a;
-          }
-        }
-        else merged = cv;
-        localStorage.setItem('wb_' + k, JSON.stringify(merged));
-        changed++;
+      for (let i = localStorage.length - 1; i >= 0; i--) {  // 整体照抄：云端没有的本地数据键一并清掉——删除操作才能传到各端
+        const lk = localStorage.key(i);
+        if (lk.startsWith('wb_') && !(lk.slice(3) in cv)) { localStorage.removeItem(lk); n++; }
       }
-      // timer_state 清理：云端若存了损坏值（start 超范围）直接重置
-      const ts = localStorage.getItem('wb_timer_state');
-      if (ts) { try { const t = JSON.parse(ts); const lo = 1577836800000, hi = Date.now() + 60000;
-        if (t.start && (t.start < lo || t.start > hi)) { localStorage.setItem('wb_timer_state', JSON.stringify({ running: false, start: 0 })); } } catch {} }
-      try { localStorage.setItem('wb_last_sync', String(Date.now())); } catch {}   // 同步时间戳：总时长旁可见，多端排查一眼定
-      return changed;
+      setTimeout(() => { this._adopting = false; }, 0);  // 紧随其后的同步界面重渲染里的记账写入不算用户改动；下一轮事件循环才放开
+      this.needPush = false;  // 照抄完成：我就是云端的现状，没有东西要推
+      this.dirty = {};
+      try { localStorage.setItem('wb_last_sync', String(Date.now())); } catch (e) {}
+      this._setState('ok');
+      return n;
     } catch (e) { return false; }
   }
 };
@@ -3178,8 +3124,8 @@ document.addEventListener('visibilitychange', async () => {
         Object.assign(CFG, fresh);
       } catch (e) {}
       try { renderTabs(); renderMotto(); renderTasks(); renderStats(); renderHeat(); renderMemos(); updateCheckinUI(); updateTimerCount(); updateStudyTotal(); drawWheel(); try { autoCheckinIfDue(); } catch (e) {} } catch (e) {}
-      toast('☁️ 已同步后台修改 ' + n + ' 条');
-      SYNC.pushAll();
+      toast('☁️ 已同步其他设备的最新数据 ' + n + ' 条');
+      if (SYNC.needPush) SYNC.pushAll();
     }
   } catch (e) {}
 });
@@ -3239,11 +3185,11 @@ async function refreshApp(btn, silent) {
         Object.assign(CFG, fresh);
       } catch (e) {}
       try { renderTabs(); renderMotto(); renderTasks(); renderStats(); renderHeat(); renderMemos(); updateCheckinUI(); updateTimerCount(); updateStudyTotal(); drawWheel(); try { autoCheckinIfDue(); } catch (e) {} } catch (e) {}
-      toast((silent ? '☁️ 已自动同步 ' : '🔄 已刷新：云端合并 ') + n + ' 条数据' + stamp);
+      toast((silent ? '☁️ 已自动同步 ' : '🔄 已同步到其他设备的最新数据：') + n + ' 条数据' + stamp);
     } else {
       if (!silent) toast('🔄 已刷新：本地即最新' + stamp);
     }
-    SYNC.pushAll();
+    if (SYNC.needPush) SYNC.pushAll(); // 150：若刚照抄了别的设备的最新数据则不再回推
   } catch (e) {
     if (!silent) toast('⚠️ 刷新失败：云端暂不可达');
   }
@@ -3322,8 +3268,9 @@ fixBogusCheckin1206();
     try { renderTabs(); renderMotto(); renderTasks(); renderStats(); renderHeat(); renderMemos(); updateCheckinUI(); updateTimerCount(); updateStudyTotal(); drawWheel(); try { autoCheckinIfDue(); } catch (e) {} } catch (e) {}
     toast('☁️ 已从云端同步 ' + n + ' 条数据');
   }
+  SYNC._adopting = false; // 150：放开记账保护——下面两步自愈若真改了数据，应当算作我的改动并推送
   try { healSegDayKeys(); fixBogusCheckin1206(); } catch (e) {} // 148：pull 后、pushAll 前再归位+清错账卡一次——云端若被旧代码设备回灌了脏数据，在这里拦住，不带回云端
-  SYNC.pushAll(); // 拉完合并后本地⊇云端，全量推上去让历史数据也落地
+  if (SYNC.needPush) SYNC.pushAll(); // 150：我是最新改动者才整体推送；刚照抄完云端的不推（少一次上传，打开更快）
 })();
 
 // ====== PWA：Service Worker 注册（页面骨架缓存，秒开+离线；数据同步不受影响）======
