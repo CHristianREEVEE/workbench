@@ -1311,7 +1311,9 @@ function updateCheckinUI() {
   else { btn.classList.remove('done'); btn.textContent = CFG.buttons.checkin || '今日打卡'; }
   document.getElementById('checkin-total').textContent = checkins.length;
   // Calculate streaks
-  const sorted = checkins.slice().sort();
+  // 151（12-08 TA 报「热力图连着 28 天、这里却写最高 20」）：连续天数与热力图同口径——当天有学习时长或打了卡，任一即算（11-17 学了 120 分钟但没打卡，旧口径被截成两段）
+  const heat = getHeatData();
+  const sorted = Array.from(new Set(checkins.concat(Object.keys(heat).filter(d => heat[d] > 0)))).sort();
   let curStreak = 0, maxStreak = 0, tmpStreak = 0;
   let prev = null;
   for (const d of sorted) {
@@ -1329,13 +1331,13 @@ function updateCheckinUI() {
   // Current streak: count backwards from today (or yesterday if not checked in today)
   const t = today();
   const yesterday = dstr(new Date(Date.now() - 86400000));
-  if (checkins.includes(t)) {
-    curStreak = tmpStreak; // if today checked in, current streak is the last run
-  } else if (checkins.includes(yesterday)) {
+  if (sorted.includes(t)) {
+    curStreak = tmpStreak; // if today counted, current streak is the last run
+  } else if (sorted.includes(yesterday)) {
     // find streak ending yesterday
     curStreak = 0;
     let checkDate = yesterday;
-    while (checkins.includes(checkDate)) {
+    while (sorted.includes(checkDate)) {
       curStreak++;
       checkDate = dstr(new Date(new Date(checkDate) - 86400000));
     }
