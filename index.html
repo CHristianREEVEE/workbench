@@ -253,6 +253,16 @@
     letter-spacing: 3px;
   }
   .timer-display.running { color: var(--green); }
+  /* 152（12-09 TA 点单）：选了科目后，计时器右侧大字高亮显示当前科目 */
+  .timer-row { display: flex; align-items: center; justify-content: center; gap: 14px; }
+  .timer-subj-big {
+    font-size: 30px; font-weight: 800; color: var(--orange);
+    background: rgba(212,165,116,.14); border: 1px solid rgba(212,165,116,.45);
+    border-radius: 12px; padding: 6px 14px; white-space: nowrap; line-height: 1.2;
+    box-shadow: 0 0 14px rgba(212,165,116,.35);
+    animation: subjGlow 2.2s ease-in-out infinite;
+  }
+  @keyframes subjGlow { 0%,100% { box-shadow: 0 0 8px rgba(212,165,116,.25); } 50% { box-shadow: 0 0 20px rgba(212,165,116,.55); } }
   @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.7; } }
   .timer-btns { display: flex; gap: 10px; justify-content: center; }
   .timer-adjust { display: flex; gap: 5px; justify-content: center; align-items: center; margin-top: 10px; flex-wrap: wrap; }
@@ -841,7 +851,10 @@
       <!-- 11-03 TA 点单（二连）：今日+历史最长上移计时器上方，格式仿总计学习时长（优先小时+括号分钟小字），不要段数 -->
       <div class="checkin-count" style="text-align:center">今日 <b id="timer-today-num">0分钟</b></div>
       <div class="checkin-count" style="text-align:center">历史最长 <b id="timer-record">—</b></div>
-      <div class="timer-display" id="timer-display">00:00:00</div>
+      <div class="timer-row">
+        <div class="timer-display" id="timer-display">00:00:00</div>
+        <div class="timer-subj-big" id="timer-subj-big" style="display:none"></div>
+      </div>
       <div class="timer-btns">
         <button class="btn btn-green" id="timer-start" onclick="startTimer()" data-cfg-btn="timer_start">▶ 开始学习</button>
         <button class="btn btn-sq" id="timer-pause" onclick="togglePauseTimer()" disabled title="暂停计时" aria-label="暂停计时">⏸</button>
@@ -1401,6 +1414,8 @@ function updateSubjUI() {
   if (!chip) return;
   chip.textContent = (timerSubject ? '🏷 ' + timerSubject : '🏷 未分类') + ' ▾';
   document.querySelectorAll('.subj-btn').forEach(b => b.classList.toggle('sel', b.getAttribute('data-s') === timerSubject));
+  const big = document.getElementById('timer-subj-big');
+  if (big) { big.textContent = timerSubject; big.style.display = timerSubject ? '' : 'none'; }
 }
 
 function startTimer() {
